@@ -12,6 +12,26 @@
     "NETIE-ATTRIBUTION.md"
   ],
   "series": [
-    "0001-rebrand.patch"
+    "0001-rebrand.patch",
+    "0002-gate.patch"
+  ],
+  "files_changed_stage2": [
+    "NETIE-ATTRIBUTION.md",
+    "packages/kilo-vscode/esbuild.js",
+    "packages/kilo-vscode/knip.json",
+    "packages/kilo-vscode/package.json",
+    "packages/kilo-vscode/src/constants.ts",
+    "packages/kilo-vscode/src/netie/openvault-gate-plugin.ts",
+    "packages/kilo-vscode/src/netie/openvault.ts",
+    "packages/kilo-vscode/src/provider-actions.ts",
+    "packages/kilo-vscode/src/services/autocomplete/settings.ts",
+    "packages/kilo-vscode/src/services/cli-backend/server-manager.ts",
+    "packages/kilo-vscode/src/shared/provider-model.ts",
+    "packages/kilo-vscode/tests/setup/vscode-mock.ts",
+    "packages/kilo-vscode/tests/unit/extension-arch.test.ts",
+    "packages/kilo-vscode/tests/unit/native-tab-title.test.ts",
+    "packages/kilo-vscode/tests/unit/netie-openvault-gate.test.ts",
+    "packages/kilo-vscode/webview-ui/src/context/provider.tsx",
+    "packages/kilo-vscode/webview-ui/src/context/session.tsx"
   ]
 }

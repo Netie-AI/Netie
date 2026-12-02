@@ -17,7 +17,7 @@
       "netie_name": "FreeIDE",
       "brand_from": ["OpenCode"],
       "role": "Terminal and desktop coding agent: the FreeIDE coding surface.",
-      "gate": "Provider base URL -> OpenVault /v1. Shell, edit and fetch tools -> Cortex tool_runner and OpenVault POST /api/crew/gate.",
+      "gate": "Provider base URL -> OpenVault /v1. Shell, edit and webfetch ask OpenVault POST /api/crew/gate with ids only and fail closed, including a non-2xx body that says allowed (0002-gate.patch, tested). Cortex tool_runner: not wired (stage 3).",
       "stage": 2
     },
     {
@@ -34,8 +34,8 @@
       "netie_name": "FreeIDE for VS Code",
       "brand_from": ["Kilo Code"],
       "role": "Editor extension and CLI that is itself an opencode fork. Take the extension only; core stays on freeide.",
-      "gate": "Same as freeide. Both copyright lines (Kilo Code, opencode) stay in LICENSE.",
-      "stage": 1
+      "gate": "Model default openvault/auto at OpenVault /v1. Every tool outside a local read-only allowlist asks OpenVault POST /api/crew/gate with ids only and fails closed, including a non-2xx body that says allowed (0002-gate.patch, 14 tests: 13 fail and 1 pass on stage 1, 14 pass after). The extension refuses to start without the gate file. Cortex tool_runner: not wired. Subscription-login providers stay on (stage 3). Both copyright lines (Kilo Code, opencode) stay in LICENSE.",
+      "stage": 2
     },
     {
       "slug": "control",
