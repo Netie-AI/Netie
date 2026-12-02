@@ -1,5 +1,5 @@
 diff --git a/NETIE-ATTRIBUTION.md b/NETIE-ATTRIBUTION.md
-index dd1e60e..c5a39ba 100644
+index dd1e60e..b95cc49 100644
 --- a/NETIE-ATTRIBUTION.md
 +++ b/NETIE-ATTRIBUTION.md
 @@ -1,7 +1,7 @@
@@ -11,16 +11,21 @@ index dd1e60e..c5a39ba 100644
  
  Upstream license: MIT. LICENSE is included unmodified, with every
  upstream copyright line, and so is any NOTICE file.
-@@ -23,3 +23,63 @@ logos belong to their owners.
+@@ -22,4 +22,68 @@ logos belong to their owners.
+ - Package names, binaries, identifiers and UI strings are still upstream's.
  - SECURITY, SUPPORT and CONTRIBUTING contacts and URLs still point at upstream.
  - Translated docs, changelogs and third-party notices are untouched.
- - Netie gate wiring: Same as freeide. Both copyright lines (Kilo Code, opencode) stay in LICENSE.
+-- Netie gate wiring: Same as freeide. Both copyright lines (Kilo Code, opencode) stay in LICENSE.
++- Both copyright lines (Kilo Code, opencode) stay in LICENSE. The gate is the stage 2 section below.
 +
-+## Stage 2 gate patch (written, not run yet)
++## Stage 2 gate patch
 +
-+Written by hand on top of stage 1, in `packages/kilo-vscode` plus this file. Nothing in it
-+has been compiled, tested, bundled or replayed yet, so stage 2 is not done: the list above
-+still holds for everything this patch does not change.
++Applied on stage 1, in `packages/kilo-vscode` plus this file. Measured with bun 1.4.2
++on 2026-12-02: `tests/unit/netie-openvault-gate.test.ts` is 13 fail and 1 pass on the
++stage 1 tree (this patch's tests/ only) and 14 pass after this patch. `bun run test:unit`
++keeps the same 2 failures on both trees and the 14 new tests pass. typecheck, lint,
++format:check, knip and bundle exit 0. The list above still holds for everything this
++patch does not change.
 +
 +- New sessions default to `openvault/auto`: the `kilo-code.new.model.*` setting defaults
 +  and the fallback `NETIE_DEFAULT` in `src/shared/provider-model.ts`. A model set in the
@@ -52,9 +57,10 @@ index dd1e60e..c5a39ba 100644
 +  account, a vendor route outside OpenVault.
 +- Extension display name, activity bar title, sidebar view name and command category read
 +  FreeIDE for VS Code.
-+- Proof to run: `packages/kilo-vscode/tests/unit/netie-openvault-gate.test.ts`. The end to
-+  end case (real backend, fake OpenVault, a refused `bash` call) is not written yet, so
-+  that the backend skips a tool whose hook throws is read from code, not measured.
++- Proof: `packages/kilo-vscode/tests/unit/netie-openvault-gate.test.ts`, 14 tests, red
++  on stage 1 and green after this patch. The end to end case (real backend, fake
++  OpenVault, a refused `bash` call) is not written yet, so that the backend skips a tool
++  whose hook throws is read from code, not measured. `prepare:cli-binary` is not a vsix.
 +
 +## Not done yet (stage 3)
 +

@@ -16,7 +16,7 @@ Stages: 0 catalogued | 1 overlay patch exists | 2 gate wired and tested | 3 ship
 | Crew Edge | zeroclaw-labs/zeroclaw @ f7bd2b9e94 | MIT OR Apache-2.0 | Crew | 2 |
 | Crew Harness | deepseek-ai/deepseek-harness @ 5badb15009 | MIT | Crew | 2 |
 | FreeIDE | anomalyco/opencode @ 907b3bc518 | MIT | FreeIDE | 2 |
-| FreeIDE for VS Code | Kilo-Org/kilocode @ a93088bfe2 | MIT | FreeIDE | 1 |
+| FreeIDE for VS Code | Kilo-Org/kilocode @ a93088bfe2 | MIT | FreeIDE | 2 |
 | Netie Wiki | langchain-ai/openwiki @ c0173dca92 | MIT | KB | 2 |
 | FreeRoute Core | MiXaiLL76/auto_ai_router @ 4f8597503a | Apache-2.0 | OpenVault | 2 |
 
@@ -31,9 +31,9 @@ Stages: 0 catalogued | 1 overlay patch exists | 2 gate wired and tested | 3 ship
 - **crew-harness**: Everything-is-a-plugin agent harness with web UI, headless command and Python SDK. Developer preview, version 0.1.0-rc.5 per its README.
   - Gate: Tested in vitest on the shipped bundle patch files: default model plugin is one OpenAI-compatible route at NETIE_OPENVAULT_URL/v1 (no DeepSeek route, no provider key field); tools and sandbox-local refuse registration without the Crew gate wrap, which posts ids only to OpenVault POST /api/crew/gate and fails closed.
 - **freeide**: Terminal and desktop coding agent: the FreeIDE coding surface.
-  - Gate: Provider base URL -> OpenVault /v1. Shell, edit and webfetch ask OpenVault POST /api/crew/gate with ids only and fail closed (0002-gate.patch, tested). Cortex tool_runner: not wired (stage 3).
+  - Gate: Provider base URL -> OpenVault /v1. Shell, edit and webfetch ask OpenVault POST /api/crew/gate with ids only and fail closed, including a non-2xx body that says allowed (0002-gate.patch, tested). Cortex tool_runner: not wired (stage 3).
 - **freeide-ext**: Editor extension and CLI that is itself an opencode fork. Take the extension only; core stays on freeide.
-  - Gate: Target, not wired (overlays/freeide-ext/PLAN.md): model default openvault/auto at OpenVault /v1; every tool outside a local read-only allowlist asks OpenVault POST /api/crew/gate with ids only and fails closed; the extension refuses to start without the gate plugin. Both copyright lines (Kilo Code, opencode) stay in LICENSE.
+  - Gate: Model default openvault/auto at OpenVault /v1. Every tool outside a local read-only allowlist asks OpenVault POST /api/crew/gate with ids only and fails closed, including a non-2xx body that says allowed (0002-gate.patch, 14 tests: 13 fail and 1 pass on stage 1, 14 pass after). The extension refuses to start without the gate file. Cortex tool_runner: not wired. Subscription-login providers stay on (stage 3). Both copyright lines (Kilo Code, opencode) stay in LICENSE.
 - **netie-wiki**: CLI that writes and maintains a linked markdown wiki (code brain and personal brain) with claims tied to versioned evidence.
   - Gate: Tested (test/netie/netie-wiki-gate.test.ts, 12 cases, red on stage 1): claims sidecar records grounding netie-kb with a KB brief or ungrounded, unknown KB ids and skill bodies refused; model calls default to OpenVault /v1 with no provider key and no ambient-key fallback; every connector but git-repo is off unless OpenVault crew/gate allows, with a visible label.
 - **freeroute-core**: Go proxy: credential pooling, round-robin, per-key rate limits, fail2ban. The high-throughput data plane under FreeRoute.

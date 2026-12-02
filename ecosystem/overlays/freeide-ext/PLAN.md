@@ -1,12 +1,26 @@
-# freeide-ext stage 2 plan: designed from code, not built or run here
+# freeide-ext stage 2 plan
 
 Upstream `Kilo-Org/kilocode` at `a93088bfe2` (MIT, two copyright lines: Kilo Code and
 opencode), mode fork-rebrand, product FreeIDE, Netie name "FreeIDE for VS Code". Scope is
-`packages/kilo-vscode` only; the core stays on the `freeide` row. Series today:
-`0001-rebrand.patch`. Written but never compiled or run: `wip/0002-gate.patch`
-(2026-11-20, see the end of section 0). Catalog stage stays 1.
+`packages/kilo-vscode` only; the core stays on the `freeide` row. Series:
+`0001-rebrand.patch` and `0002-gate.patch`. Catalog stage 2 after the 2026-12-02 run
+(`docs/subagents_findings/2026-12-02-freeide-ext-stage2-run.md`). Not stage 3 and not
+sellable. Cortex tool_runner is not wired. Subscription-login providers stay on.
 
-## 0. Why this is a plan and not a patch
+## 0. Why this was a plan, and what the 2026-12-02 run measured
+
+2026-12-02: section 4 ran. The gate file was 13 fail and 1 pass on stage 1 (this patch's
+`tests/` only) and 14 pass after `git apply --binary`. `bun run test:unit` was 6676 pass,
+2 skip, 2 fail on stage 1 and 6690 pass, 2 skip, 2 fail after the patch (same 2 failures:
+this box's `/workspace` is a symlink to a git checkout). typecheck, lint, format:check,
+knip, check-kilocode-change and bundle exited 0. `prepare:cli-binary` exits 1 without Zig;
+with `KILO_SKIP_BUNDLED_BWRAP=1` it exited 0 and the CLI smoke test printed
+`0.0.0--202612021249` (patchelf was missing, so the interpreter fix was skipped). Case 8
+was not written. The attribution line that said the patch had never run was rewritten, so
+the replay tree is not the 2026-11-20 cut `69e9ee6bf406`. The patch now lives at
+`0002-gate.patch`. The paragraphs below are the 2026-10-29 and 2026-11-20 notes.
+
+## 0b. Session notes (2026-10-29 and 2026-11-20)
 
 Session of 2026-10-29 (wave 2). Measured in this container: clone plus apply 7 s; local
 baseline commit `c04d14f` on top of stage 1; `bun install --frozen-lockfile --ignore-scripts`
@@ -231,10 +245,10 @@ every case fails instead of the file failing to load; record that count.
    throws stops the tool. Until it runs, that is read from code (`session/tools.ts`), not
    measured.
 
-The test file in `wip/0002-gate.patch` holds cases 1 to 7: 14 tests. On the baseline, with
-this patch's `tests/` directory checked out over it (the vscode mock gains `ExtensionMode`),
-13 of the 14 should fail and the guard should pass. That is predicted from reading the code,
-not run.
+The test file holds cases 1 to 7: 14 tests. On the baseline, with this patch's `tests/`
+directory checked out over it (the vscode mock gains `ExtensionMode`), 13 of the 14 fail
+and the guard passes. Measured 2026-12-02: 1 pass, 13 fail, exit 1. After the full patch:
+14 pass, exit 0.
 
 ## 4. Commands for the session that builds it
 
@@ -264,7 +278,9 @@ check LICENSE sha256 stays `8a088af74e19c37e62906321b1072f593113058ed9eae507d899
 `local-bin.ts` writes a source wrapper at `bin/kilo` when the compiled build fails; that is
 not a compiled binary. If URLs in docs changed, run `bun run script/extract-source-links.ts`
 at the upstream root (generated file). Set catalog stage 2 and render only when test, build
-and replay all held.
+and replay all held. Held on 2026-12-02 for the gate file, the unit comparison, typecheck,
+lint, format:check, knip, bundle and replay. Not held for case 8 or a vsix, so stage stays
+below 3. `prepare:cli-binary` held only with `KILO_SKIP_BUNDLED_BWRAP=1` (no Zig on this box).
 
 ## 5. Assumed, not measured
 
