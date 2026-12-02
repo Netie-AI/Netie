@@ -11,6 +11,7 @@
 - `README.md` / `AGENTS.md` / `CLAUDE.md` bind agents to `NETIE.md`. Crew wrap stays **3/10**. HT1 not done. Score stays **2/10**. C2/MIN_TESTS stand.
 
 - 2026-11-20: five recut-2 sessions in flight (Cortex, OpenVault, constructor, Control, dms), each on `claude/recut2-<lane>` stacked on PR #59, under `docs/decisions/DR-PROPOSED-parked-patches-yield-to-sibling-tests.md`. The bar is the sibling's own suite, unpatched vs patched on the pin, not only the gate. Nothing from them is merged yet. Shape and rulings: `docs/subagents_findings/2026-11-20-wave3-sessions.md`.
+- 2026-12-02: branch maintenance, 9 remote heads, 6 open draft PRs, 0 open issues. #67 `governed-docs` is red because private `Netie-KB` is cloned with no token (run 46879864987). Same test was green at `1839397` (run 46826906729). `main` has no auth fix. Test not changed. `docs/subagents_findings/2026-12-02-branch-maintenance.md`.
 
 ## Next (founder clicks)
 
