@@ -49,6 +49,10 @@ REQUIRED = [
     "docs/company/README.md",
     "scripts/build_handbook.py",
     "Software Blueprint/Exposure/PRD-003-outbound-pipeline.md",
+    "docs/decisions/DR-0004-one-company-database-and-estate-ontology.md",
+    "docs/company/KNOWLEDGE-BASE.md",
+    "scripts/estate_schema.sql",
+    "ecosystem/ESTATE-ONTOLOGY.md",
 ]
 
 ASCII_ROOTS = [

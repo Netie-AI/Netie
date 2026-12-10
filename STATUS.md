@@ -12,6 +12,7 @@
 - Founder apply-all: `python3 scripts/apply_product_patches.py --dry-run`. Product remotes clone-yes push-403. 404: AirGPT, Space, Cortex-Crew. Keys.txt gone; founder must revoke. C2/MIN_TESTS stand.
 - Measured 2026-09-26: `test_sibling_patches.py` fails `git apply` on fresh public clones (constructor `test.yml` already present; Cortex, dms, OpenVault, Pointer, Control hunks rejected). Pre-existing. Do not claim those patches still apply.
 - Company handbook and outbound (DR-0003, **proposed**; PRD-003, draft): `docs/company/` reference pages, site renderer `scripts/build_handbook.py` (target `wiki.netie.ai`, not deployed), outbound pipeline in `exposure/` with sending off. Measured 2026-12-10: exposure 70 tests pass, 12 of 12 guard mutations caught. No touch sent, no customer, handbook is method not experience. This is a third front against the two-epic WIP law.
+- Company database and estate ontology (DR-0004, **proposed**): `scripts/estate_schema.sql` is the ontology (20 objects, 37 links, generated to `ecosystem/ESTATE-ONTOLOGY.md`), with an ingest and label contract in `netie.estate`. Measured 2026-12-10: 19 SQLite tests, PostgreSQL 16 check passed, 14 of 14 guard mutations caught. PRD Agent verdict NEEDS-YOU, four decisions in the DR. Nothing deployed, no backend connected, no DMS code touched.
 
 ## Next (founder clicks)
 

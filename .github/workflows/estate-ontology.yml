@@ -1,0 +1,42 @@
+name: estate-ontology
+
+# Executes the company database schema (DR-0004) on SQLite and on PostgreSQL.
+# The PostgreSQL step has no skip path: without a server it fails.
+
+on:
+  pull_request:
+    paths: ["scripts/estate_*", "scripts/test_estate_ontology.py", "ecosystem/ESTATE-ONTOLOGY.md", ".github/workflows/estate-ontology.yml"]
+  push:
+    branches: [main]
+    paths: ["scripts/estate_*", "scripts/test_estate_ontology.py", "ecosystem/ESTATE-ONTOLOGY.md", ".github/workflows/estate-ontology.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  schema:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: SQLite gate
+        run: cd scripts && python3 test_estate_ontology.py
+      - name: Generated ontology is current
+        run: python3 scripts/estate_ontology.py check
+      - name: PostgreSQL executes schema, row security and assertions
+        env:
+          ESTATE_PG_DSN: postgresql://postgres:postgres@127.0.0.1:5432/postgres
+        run: python3 scripts/estate_ontology.py pg-check

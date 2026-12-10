@@ -45,7 +45,7 @@ SECTIONS: list[tuple[str, list[str]]] = [
     ("Architecture (TAS)", ["TAS/*.md"]),
     ("Decisions", ["docs/decisions/DR-*.md"]),
     ("Operating rules", ["Internal/Rules/*.md", "Internal/Workflow/*.md", "Internal/Agents/*.md"]),
-    ("Ecosystem", ["ecosystem/ECOSYSTEM.md", "exposure/README.md", "exposure/AGENTS.md"]),
+    ("Ecosystem", ["ecosystem/ECOSYSTEM.md", "ecosystem/ESTATE-ONTOLOGY.md", "exposure/README.md", "exposure/AGENTS.md"]),
     ("Research snapshots (archive)", ["docs/bin/research-*/*.md"]),
 ]
 
