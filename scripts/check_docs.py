@@ -53,6 +53,9 @@ REQUIRED = [
     "docs/company/KNOWLEDGE-BASE.md",
     "scripts/estate_schema.sql",
     "ecosystem/ESTATE-ONTOLOGY.md",
+    "deploy/estate/README.md",
+    "deploy/estate/docker-compose.yml",
+    "scripts/estate_seed.py",
 ]
 
 ASCII_ROOTS = [
@@ -67,6 +70,7 @@ ASCII_ROOTS = [
     "White Paper - Why",
     "docs",
     "Software Blueprint",
+    "deploy",
 ]
 
 FORBIDDEN = {

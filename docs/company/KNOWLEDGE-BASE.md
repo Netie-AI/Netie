@@ -4,8 +4,9 @@ Owner: solution lead
 Status: draft
 
 Where company knowledge lives, how a file gets in, how it is labelled, and how every
-backend connects. This is the central repository the founder asked for. It is a design
-with a tested contract. No database is deployed and no backend is connected yet. It
+backend connects. This is the central repository the founder asked for. It is a tested
+contract, an isolated install that has not been run on the NAS yet, and a seed that files
+this repo's own documents. No backend is connected yet. It
 exists because of `docs/decisions/DR-0004-one-company-database-and-estate-ontology.md`,
 which is still proposed.
 
@@ -16,6 +17,18 @@ which is still proposed.
 3. There is one way in. Every file is hashed, stored once per collection, and recorded.
 4. A model proposes labels from a fixed list. It cannot invent one. Weak ones wait for a person.
 5. Collections never mix. A customer's files and Netie's own files cannot be linked.
+
+## The isolated install
+
+`deploy/estate/` is one PostgreSQL container with its own volume and network, bound to
+loopback, holding this database and nothing else. Applications log in as `netie_app`. That
+role sees one collection at a time, sees nothing when no collection is set, cannot delete,
+cannot rewrite the arrival log and cannot add labels or collections. The owner account is
+for seeding and migrations only. Steps are in `deploy/estate/README.md`.
+
+The seed (`scripts/estate_seed.py`) loads the label taxonomy, the products and this repo's
+own governed documents into the collection `netie-public`. The collection `netie`
+(internal) starts empty.
 
 ## Three internal tools, three views, no new product
 
@@ -65,7 +78,7 @@ nobody will give a key to is not an object yet.
 
 Facets are fixed in the schema. Names are data that a person adds.
 
-| Facet | Answers | Starter names (a proposal, not loaded anywhere) | One per document |
+| Facet | Answers | Starter names (loaded by the seed; a person may add more) | One per document |
 |---|---|---|---|
 | `doc_type` | What is it? | contract, proposal, statement-of-work, meeting-minutes, invoice, runbook, policy, research-note | yes |
 | `domain` | Which part of the company? | sales, delivery, finance, legal, security, product, people | no |
@@ -130,10 +143,12 @@ The four founder decisions are listed in DR-0004.
 ```
 cd scripts && python3 test_estate_ontology.py      # SQLite gate
 python3 scripts/estate_ontology.py check           # generated ontology is current
+python3 scripts/estate_seed.py summary             # what the seed files, by type
 ESTATE_PG_DSN=postgresql://... python3 scripts/estate_ontology.py pg-check
+ESTATE_PG_DSN=postgresql://... python3 scripts/estate_ontology.py pg-deploy-check
 ```
 
-The PostgreSQL check fails when no server is given. It never skips.
+The two PostgreSQL checks fail when no server is given. They never skip.
 
 ## What is measured and what is assumed
 
@@ -146,13 +161,18 @@ The PostgreSQL check fails when no server is given. It never skips.
   measured on real documents. Label accuracy needs at least 300 documents before any claim.
 - Assumed: that DMS derives the same objects and links when this database is connected as
   a source. Read in the code, not run.
-- Not done: no database deployed, no backend connected, no model called, no document classified.
+- Measured: the seed files this repo's governed documents with a type on every one, and
+  loads twice without change. Scale figures at one million documents are in DR-0004.
+- Not measured: the container itself. No Docker daemon was available where it was built.
+- Not done: nothing deployed on the NAS, no backend connected, no model called. Only this
+  repo's public documents are classified, by path rules.
 
 ## Sources
 
 - [DR-0004](../decisions/DR-0004-one-company-database-and-estate-ontology.md)
 - [DR-0003](../decisions/DR-0003-services-line-handbook-and-rendered-site.md)
 - [Estate ontology](../../ecosystem/ESTATE-ONTOLOGY.md), generated
-- `scripts/estate_schema.sql`, `scripts/estate_ontology.py`, `scripts/test_estate_ontology.py`
+- `scripts/estate_schema.sql`, `scripts/estate_ontology.py`, `scripts/estate_seed.py`, `scripts/test_estate_ontology.py`
+- `deploy/estate/README.md`
 - [NETIE.md](../../NETIE.md) section 4, [Internal/Agents/AGENT_SYSTEM.md](../../Internal/Agents/AGENT_SYSTEM.md) section 5
 - [PROCESS-MAP.md](PROCESS-MAP.md), [INDUSTRY-PLAYBOOKS.md](INDUSTRY-PLAYBOOKS.md)

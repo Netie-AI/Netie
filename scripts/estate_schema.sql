@@ -157,8 +157,10 @@ CREATE TABLE label (
   UNIQUE (facet, name)
 );
 
+-- collection_id is carried here so that row security and the by-label index need no join.
 CREATE TABLE document_label (
-  document_id TEXT NOT NULL REFERENCES document (document_id),
+  collection_id TEXT NOT NULL,
+  document_id TEXT NOT NULL,
   label_id    TEXT NOT NULL REFERENCES label (label_id),
   confidence  REAL NOT NULL CHECK (confidence >= 0 AND confidence <= 1),
   proposed_by TEXT NOT NULL,
@@ -166,6 +168,7 @@ CREATE TABLE document_label (
   decided_by  TEXT,
   decided_at  TEXT,
   PRIMARY KEY (document_id, label_id),
+  FOREIGN KEY (collection_id, document_id) REFERENCES document (collection_id, document_id),
   CHECK (status = 'proposed' OR (decided_by IS NOT NULL AND decided_at IS NOT NULL))
 );
 
@@ -239,3 +242,13 @@ CREATE TABLE ingest_event (
   CHECK (outcome <> 'refused' OR reason IS NOT NULL),
   CHECK (outcome = 'refused' OR document_id IS NOT NULL)
 );
+
+-- Reverse lookups. A foreign key is indexed on the parent side only, so "which documents
+-- carry this label" and "which documents belong to this project" need their own index.
+CREATE INDEX document_label_by_label ON document_label (collection_id, label_id, status);
+CREATE INDEX document_organisation_by_org ON document_organisation (collection_id, organisation_id);
+CREATE INDEX document_person_by_person ON document_person (collection_id, person_id);
+CREATE INDEX document_project_by_project ON document_project (collection_id, project_id);
+CREATE INDEX document_product_by_product ON document_product (collection_id, product_id);
+CREATE INDEX document_meeting_by_meeting ON document_meeting (collection_id, meeting_id);
+CREATE INDEX ingest_event_by_collection ON ingest_event (collection_id, received_at);

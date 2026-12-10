@@ -57,9 +57,10 @@ cannot be verified: a guessed relation has no key to check.
 
 Rules:
 
-1. **One store.** The company database is one Postgres database. DMS connects to it as a
-   source, and DMS is the only place people and agents ask it questions. No product gets
-   its own copy.
+1. **One store, isolated.** The company database is one Postgres database running as its
+   own instance (`deploy/estate/`): its own container, volume and network, bound to
+   loopback, with nothing else in it. DMS connects to it as a source, and DMS is the only
+   place people and agents ask it questions. No product gets its own copy.
 2. **The schema is the ontology.** An object type is a table with a primary key. A link is
    a declared foreign key. `scripts/estate_schema.sql` is the source.
    `ecosystem/ESTATE-ONTOLOGY.md` is generated from it and is never edited.
@@ -102,6 +103,12 @@ Rules:
    store" also moves a product boundary, so it needs one sentence in `NETIE.md`, written
    by the founder.
 
+Founder reply, 2026-12-11: "Idk u scale and create isolated kb then and improve whole
+strcutrue of netie kb netie wiki". Read as an answer to decision 1: the knowledge base is
+its own isolated instance, not something inside a DMS install, and it should be loaded
+and measured at scale. Decisions 2 to 4 were not answered. The defaults written in this
+DR stand until the founder changes them, and the DR stays proposed.
+
 Already settled, no decision needed: a wiki is declined (`DOCUMENT_SYSTEM.md`, DR-0003).
 Direct database access by backends is declined (`NETIE.md` section 4).
 
@@ -132,14 +139,40 @@ Direct database access by backends is declined (`NETIE.md` section 4).
 
 ## What is measured and what is assumed
 
-Measured on 2026-12-10: 19 SQLite tests pass. The PostgreSQL check passed on PostgreSQL
-16.15. 14 guards were removed one at a time across both gates and all 14 were caught.
-The derived ontology has 20 objects and 37 links.
+Measured on 2026-12-10 and 2026-12-11: 24 SQLite tests pass. On PostgreSQL 16.15 the
+contract check and the deploy check pass: schema, row security, the application role, the
+seed loaded twice, then assertions as the application role. 25 guards were removed one at
+a time across the gates (14, then 11 after the deploy and seed work) and all 25 were
+caught. The derived ontology has 20 objects and 37 links.
+
+The seed files this repo's own 64 governed documents into the public collection: 286
+labels applied by path rules, none waiting, none unclassified, 21 product links.
+
+Scale, on one sandbox PostgreSQL 16.15 with default settings (a measurement, not a gate;
+`scripts/estate_bench.pg.sql`): 1,000,000 documents in 20 collections, 3,000,000 labels and
+1,000,000 project links, 961 MB on disk.
+
+| Operation, as the application role with row security on | Time |
+|---|---|
+| Load 1,000,000 documents (owner) | 17 s |
+| Is this file already here (hash lookup) | 0.05 ms |
+| File one document | 0.6 ms |
+| Count documents of one type in my collection (7,143 match) | 14 to 50 ms |
+| Fifty documents of one project (5,000 candidates) | 72 ms |
+| Rows of another collection visible | 0 |
+
+The label count took 179 ms on the same data under the first design, where a label row
+had no collection of its own and row security had to look up its document. Carrying
+`collection_id` on `document_label` removed that lookup. That is why the column is there.
 
 Assumed: that these entity types are the right first set. They come from the handbook
 pages in `docs/company/`, not from running the company. Assumed: that DMS can connect to
 this database as a Postgres source and derive the same objects and links. That was read in
 the DMS code and was not run.
 
-Not done: no database is deployed. No backend is connected. No document has been
-classified. No model has been called.
+Not measured: the container. No Docker daemon was available, so `docker compose up` has
+not been run. `docker compose config` accepts the file, and the SQL it mounts is what the
+deploy check executes.
+
+Not done: no database is deployed on the NAS. No backend is connected. No model has been
+called. Only the repo's own public documents have been classified, by path rules.

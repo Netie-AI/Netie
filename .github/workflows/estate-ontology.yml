@@ -5,10 +5,10 @@ name: estate-ontology
 
 on:
   pull_request:
-    paths: ["scripts/estate_*", "scripts/test_estate_ontology.py", "ecosystem/ESTATE-ONTOLOGY.md", ".github/workflows/estate-ontology.yml"]
+    paths: ["scripts/estate_*", "scripts/test_estate_ontology.py", "scripts/build_handbook.py", "ecosystem/ESTATE-ONTOLOGY.md", "deploy/estate/**", "**.md", ".github/workflows/estate-ontology.yml"]
   push:
     branches: [main]
-    paths: ["scripts/estate_*", "scripts/test_estate_ontology.py", "ecosystem/ESTATE-ONTOLOGY.md", ".github/workflows/estate-ontology.yml"]
+    paths: ["scripts/estate_*", "scripts/test_estate_ontology.py", "scripts/build_handbook.py", "ecosystem/ESTATE-ONTOLOGY.md", "deploy/estate/**", "**.md", ".github/workflows/estate-ontology.yml"]
 
 permissions:
   contents: read
@@ -40,3 +40,13 @@ jobs:
         env:
           ESTATE_PG_DSN: postgresql://postgres:postgres@127.0.0.1:5432/postgres
         run: python3 scripts/estate_ontology.py pg-check
+      - name: PostgreSQL builds the database as deployed, loads the seed twice, checks the app role
+        env:
+          ESTATE_PG_DSN: postgresql://postgres:postgres@127.0.0.1:5432/postgres
+        run: python3 scripts/estate_ontology.py pg-deploy-check
+      - name: Compose file is valid
+        working-directory: deploy/estate
+        env:
+          ESTATE_OWNER_PASSWORD: ci-only
+          NETIE_APP_PASSWORD: ci-only
+        run: docker compose config --quiet

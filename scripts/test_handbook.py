@@ -53,6 +53,29 @@ class HandbookGate(unittest.TestCase):
         # A deployment guide may say this. The marketing list forbids it, the handbook must not.
         self.assertEqual(self._problems("G.md", GOOD + "Install the inference server on the rack.\n"), [])
 
+    def test_every_page_is_placed_once_and_the_check_can_fail(self) -> None:
+        names = {p.name for p in (hb.ROOT / hb.COMPANY).glob("*.md")}
+        self.assertEqual(hb.placement(names), [])
+        self.assertTrue(any("not placed" in p for p in hb.placement(names | {"NEW-PAGE.md"})))
+        self.assertTrue(any("does not exist" in p for p in hb.placement(names - {"GLOSSARY.md"})))
+        twice = hb.HANDBOOK_GROUPS + [("Again", ["README.md"])]
+        self.assertTrue(any("more than one" in p for p in hb.placement(names, twice)))
+
+    def test_site_nav_follows_the_groups_and_home_has_start_here(self) -> None:
+        import json
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            hb.assemble(out)
+            nav = json.loads((out / "mkdocs.yml").read_text(encoding="utf-8"))["nav"]
+            handbook = next(v for item in nav for k, v in item.items() if k == "Company handbook")
+            self.assertEqual([next(iter(g)) for g in handbook], [title for title, _ in hb.HANDBOOK_GROUPS])
+            home = (out / "docs" / "index.md").read_text(encoding="utf-8")
+            self.assertIn("## Start here", home)
+            self.assertIn("| A buyer |", home)
+            page = (out / "docs" / hb.COMPANY / "ORGANISATION.md").read_text(encoding="utf-8")
+            self.assertIn("**Owner: founder**  \n**Status: draft**", page)
+
     def test_missing_front_page_fails(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             self.assertTrue(any("README.md is required" in p for p in hb.validate(Path(tmp))))

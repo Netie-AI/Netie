@@ -86,12 +86,12 @@ class SchemaRules(unittest.TestCase):
         conn = seeded()
         doc = put(conn)["document_id"]
         with self.assertRaises(sqlite3.IntegrityError):
-            conn.execute("INSERT INTO document_label VALUES (?, 'l1', 0.95, 'model:x', 'applied', NULL, NULL)", (doc,))
+            conn.execute("INSERT INTO document_label VALUES ('netie', ?, 'l1', 0.95, 'model:x', 'applied', NULL, NULL)", (doc,))
         with self.assertRaises(sqlite3.IntegrityError):
-            conn.execute("INSERT INTO document_label VALUES (?, 'invented', 0.99, 'model:x', 'proposed', NULL, NULL)", (doc,))
+            conn.execute("INSERT INTO document_label VALUES ('netie', ?, 'invented', 0.99, 'model:x', 'proposed', NULL, NULL)", (doc,))
         with self.assertRaises(sqlite3.IntegrityError):
-            conn.execute("INSERT INTO document_label VALUES (?, 'l1', 1.2, 'model:x', 'proposed', NULL, NULL)", (doc,))
-        conn.execute("INSERT INTO document_label VALUES (?, 'l1', 0.6, 'model:x', 'proposed', NULL, NULL)", (doc,))
+            conn.execute("INSERT INTO document_label VALUES ('netie', ?, 'l1', 1.2, 'model:x', 'proposed', NULL, NULL)", (doc,))
+        conn.execute("INSERT INTO document_label VALUES ('netie', ?, 'l1', 0.6, 'model:x', 'proposed', NULL, NULL)", (doc,))
 
     def test_facets_are_fixed(self) -> None:
         conn = seeded()
@@ -188,6 +188,52 @@ class Labels(unittest.TestCase):
             decide([], floor="secret")
         with self.assertRaises(ValueError):
             decide([], auto_apply=0.3)
+
+
+class Seed(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        import estate_seed
+
+        cls.seed = estate_seed
+        cls.conn = estate_seed.build()
+
+    def test_every_governed_document_is_filed_and_typed(self) -> None:
+        got = self.seed.summary(self.conn)
+        self.assertGreaterEqual(got["documents"], 60)
+        self.assertEqual((got["unclassified"], got["labels_waiting"]), (0, 0))
+        self.assertGreaterEqual(got["product_links"], 10)
+        self.assertEqual(got["by_doc_type"]["constitution"], 1)
+
+    def test_internal_collection_starts_empty(self) -> None:
+        n = self.conn.execute("SELECT COUNT(*) FROM document WHERE collection_id='netie'").fetchone()[0]
+        self.assertEqual(n, 0)
+
+    def test_every_handbook_page_has_a_domain(self) -> None:
+        import build_handbook as hb
+
+        pages = {p.name for p in (hb.ROOT / hb.COMPANY).glob("*.md")}
+        self.assertEqual(sorted(pages - set(self.seed.HANDBOOK_DOMAIN)), [])
+
+    def test_an_unknown_path_is_left_unclassified(self) -> None:
+        proposals, products = self.seed.classify_path("somewhere/new/NOTES.md", "text")
+        taxonomy = {f: [n for n, _ in rows] for f, rows in self.seed.TAXONOMY.items()}
+        verdict = eo.decide_labels(proposals, taxonomy, collection_floor="public")
+        self.assertEqual((verdict["unclassified"], products), (True, []))
+        typed, linked = self.seed.classify_path("Software Blueprint/DMS/PRD-001-x.md", "text")
+        self.assertIn({"facet": "doc_type", "name": "prd", "confidence": 1.0}, typed)
+        self.assertEqual(linked, ["DMS"])
+
+    def test_seed_sql_is_deterministic_and_loads_twice(self) -> None:
+        sql = self.seed.to_sql(self.conn)
+        self.assertEqual(sql, self.seed.to_sql(self.seed.build()))
+        fresh = eo.connect()
+        fresh.executescript(sql)
+        fresh.executescript(sql)
+        want = self.conn.execute("SELECT COUNT(*) FROM document").fetchone()[0]
+        self.assertEqual(fresh.execute("SELECT COUNT(*) FROM document").fetchone()[0], want)
+        self.assertEqual(fresh.execute("SELECT COUNT(*) FROM ingest_event").fetchone()[0], want)
+        self.assertEqual(fresh.execute("PRAGMA foreign_key_check").fetchall(), [])
 
 
 class PostgresCheckNeverSkips(unittest.TestCase):

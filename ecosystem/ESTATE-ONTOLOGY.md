@@ -14,7 +14,7 @@ Objects: 20. Links: 37.
 | `collection` | entity | collection_id | name, owner, sensitivity_floor |
 | `deal` | entity | deal_id | collection_id, organisation_id, project_id, service, stage |
 | `document` | entity | document_id | collection_id, source_system_id, title, content_sha256, blob_key, mime, language, origin_uri, ingested_at |
-| `document_label` | link | document_id, label_id | confidence, proposed_by, status, decided_by, decided_at |
+| `document_label` | link | document_id, label_id | collection_id, confidence, proposed_by, status, decided_by, decided_at |
 | `document_meeting` | link | document_id, meeting_id | collection_id |
 | `document_organisation` | link | document_id, organisation_id | collection_id |
 | `document_person` | link | document_id, person_id | collection_id |
@@ -41,7 +41,7 @@ Objects: 20. Links: 37.
 | `deal` | collection_id, project_id | `project` (collection_id, project_id) |
 | `document` | collection_id | `collection` (collection_id) |
 | `document` | source_system_id | `source_system` (source_system_id) |
-| `document_label` | document_id | `document` (document_id) |
+| `document_label` | collection_id, document_id | `document` (collection_id, document_id) |
 | `document_label` | label_id | `label` (label_id) |
 | `document_meeting` | collection_id, document_id | `document` (collection_id, document_id) |
 | `document_meeting` | collection_id, meeting_id | `meeting` (collection_id, meeting_id) |

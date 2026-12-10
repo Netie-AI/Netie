@@ -12,6 +12,7 @@ SET ROLE estate_check_reader;
 -- Shared vocabulary first (no row security on these two).
 INSERT INTO source_system VALUES ('dropconvert', 'DropConvert', 'app');
 INSERT INTO label VALUES ('l1', 'doc_type', 'meeting-minutes', NULL, 'Minutes of a meeting');
+INSERT INTO label VALUES ('l2', 'domain', 'sales', NULL, 'Sales');
 
 -- 1. With no collection set, a session can neither write nor read.
 DO $$ BEGIN
@@ -29,7 +30,7 @@ INSERT INTO organisation VALUES ('o1', 'netie', 'Netie', 'MY', 'self');
 INSERT INTO project VALUES ('p1', 'netie', 'o1', 'Handbook', 'internal', 'active');
 INSERT INTO document VALUES ('d1', 'netie', 'dropconvert', 'Minutes', repeat('a', 64), 'blob/d1', NULL, NULL, NULL, '2026-01-01T00:00:00Z');
 INSERT INTO document_project VALUES ('netie', 'd1', 'p1');
-INSERT INTO document_label VALUES ('d1', 'l1', 0.95, 'model:x', 'applied', 'rule:auto>=0.90', '2026-01-01T00:00:00Z');
+INSERT INTO document_label VALUES ('netie', 'd1', 'l1', 0.95, 'model:x', 'applied', 'rule:auto>=0.90', '2026-01-01T00:00:00Z');
 
 SET netie.collection_id = 'customer-a';
 INSERT INTO collection VALUES ('customer-a', 'Customer A', 'delivery lead', 'confidential');
@@ -68,9 +69,14 @@ DO $$ BEGIN
   EXCEPTION WHEN foreign_key_violation THEN NULL;
   END;
   BEGIN
-    INSERT INTO document_label VALUES ('d2', 'l1', 0.95, 'model:x', 'applied', NULL, NULL);
+    INSERT INTO document_label VALUES ('customer-a', 'd2', 'l1', 0.95, 'model:x', 'applied', NULL, NULL);
     RAISE EXCEPTION 'CHECK FAILED: label applied with no decider';
   EXCEPTION WHEN check_violation THEN NULL;
+  END;
+  BEGIN
+    INSERT INTO document_label VALUES ('customer-a', 'd1', 'l2', 0.5, 'model:x', 'proposed', NULL, NULL);
+    RAISE EXCEPTION 'CHECK FAILED: label row filed under another collection than its document';
+  EXCEPTION WHEN foreign_key_violation THEN NULL;
   END;
   BEGIN
     INSERT INTO document VALUES ('d9', 'netie', 'dropconvert', 'Copy', repeat('a', 64), 'blob/d9', NULL, NULL, NULL, '2026-01-01T00:00:00Z');

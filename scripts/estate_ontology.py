@@ -4,6 +4,7 @@
     python3 scripts/estate_ontology.py render     # rewrite ecosystem/ESTATE-ONTOLOGY.md
     python3 scripts/estate_ontology.py check      # fail if the generated file is stale
     python3 scripts/estate_ontology.py pg-check   # execute schema + row security on PostgreSQL
+    python3 scripts/estate_ontology.py pg-deploy-check   # build as deployed, load the seed, check as the app role
 
 An object type is a table with a primary key. A link is a declared foreign key. The same
 rule as dms_ontology.py ("Nothing invented") and DMS space_ontology (no guessed joins).
@@ -145,6 +146,10 @@ def render(ontology: Mapping[str, Any] | None = None) -> str:
 # --- one way in ------------------------------------------------------------------------
 
 
+def document_id_for(collection_id: str, content_sha256: str) -> str:
+    return hashlib.sha256(f"{collection_id}:{content_sha256}".encode("utf-8")).hexdigest()[:32]
+
+
 def ingest_document(
     conn: sqlite3.Connection,
     *,
@@ -189,7 +194,9 @@ def ingest_document(
     existing = conn.execute(
         "SELECT document_id FROM document WHERE collection_id=? AND content_sha256=?", (collection_id, digest)
     ).fetchone()
-    document_id = existing["document_id"] if existing else uuid.uuid4().hex
+    # Same bytes in the same collection get the same id on every instance, so a reload or a
+    # second database agrees with the first.
+    document_id = existing["document_id"] if existing else document_id_for(collection_id, digest)
     outcome = "duplicate" if existing else "stored"
     with conn:
         if not existing:
@@ -307,6 +314,58 @@ def pg_check() -> int:
     return 0
 
 
+def _psql(dsn: str, script: str, *variables: str) -> subprocess.CompletedProcess[str]:
+    args = ["psql", dsn, "-v", "ON_ERROR_STOP=1", "-q"]
+    for var in variables:
+        args += ["-v", var]
+    return subprocess.run(args + ["-f", "-"], input=script, capture_output=True, text=True)
+
+
+def pg_deploy_check() -> int:
+    """Build a scratch database the way deploy/estate does, load the seed, check it as the app role."""
+    import urllib.parse
+
+    import estate_seed
+
+    dsn = os.environ.get("ESTATE_PG_DSN", "")
+    if not dsn:
+        print("FAIL: ESTATE_PG_DSN is not set. This check executes on PostgreSQL or it fails. It never skips.")
+        return 2
+    name, role = f"estate_deploy_{os.getpid()}", f"estate_app_{os.getpid()}"
+    parts = urllib.parse.urlsplit(dsn)
+    scratch = urllib.parse.urlunsplit(parts._replace(path="/" + name))
+    made = _psql(dsn, f"CREATE DATABASE {name};")
+    if made.returncode != 0:
+        print(made.stderr[-800:])
+        print("FAIL: could not create the scratch database")
+        return 1
+    try:
+        steps = (
+            ("schema", SCHEMA.read_text(encoding="utf-8")),
+            ("row security", RLS.read_text(encoding="utf-8")),
+            ("roles", (HERE / "estate_roles.pg.sql").read_text(encoding="utf-8")),
+            ("seed", estate_seed.to_sql(estate_seed.build())),
+            ("seed again (must be idempotent)", estate_seed.to_sql(estate_seed.build())),
+            ("checks", (HERE / "estate_deploy_check.sql").read_text(encoding="utf-8")),
+        )
+        out = ""
+        for label, script in steps:
+            proc = _psql(scratch, script, f"app_role={role}", "app_password=scratch-only")
+            out = (proc.stdout + proc.stderr).strip()
+            if proc.returncode != 0:
+                print(out[-2000:])
+                print(f"FAIL: step '{label}' failed on PostgreSQL")
+                return 1
+    finally:
+        _psql(dsn, f"DROP DATABASE IF EXISTS {name} WITH (FORCE); DROP ROLE IF EXISTS {role};")
+    if "ESTATE_DEPLOY_CHECK_OK" not in out:
+        print(out[-2000:])
+        print("FAIL: deploy check did not finish")
+        return 1
+    print("ok PostgreSQL built the database as deployed, loaded the seed twice and passed the app-role checks")
+    return 0
+
+
 def main(argv: list[str]) -> int:
     cmd = argv[1] if len(argv) > 1 else "check"
     if cmd == "render":
@@ -322,6 +381,8 @@ def main(argv: list[str]) -> int:
         return 0
     if cmd == "pg-check":
         return pg_check()
+    if cmd == "pg-deploy-check":
+        return pg_deploy_check()
     print(__doc__)
     return 2
 

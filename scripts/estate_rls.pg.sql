@@ -14,7 +14,7 @@ BEGIN
     'collection', 'organisation', 'person', 'product', 'project', 'deal', 'tender',
     'meeting', 'task', 'document', 'document_organisation', 'document_person',
     'document_project', 'document_product', 'document_meeting', 'meeting_person',
-    'ingest_event'
+    'document_label', 'ingest_event'
   ]
   LOOP
     EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', t);
@@ -24,12 +24,5 @@ BEGIN
       'WITH CHECK (collection_id = current_setting(''netie.collection_id'', true))', t);
   END LOOP;
 END $$;
-
--- document_label has no collection_id of its own. It follows its document.
-ALTER TABLE document_label ENABLE ROW LEVEL SECURITY;
-ALTER TABLE document_label FORCE ROW LEVEL SECURITY;
-CREATE POLICY one_collection ON document_label
-  USING (EXISTS (SELECT 1 FROM document d WHERE d.document_id = document_label.document_id))
-  WITH CHECK (EXISTS (SELECT 1 FROM document d WHERE d.document_id = document_label.document_id));
 
 -- label and source_system are shared vocabulary. Every session may read them.
