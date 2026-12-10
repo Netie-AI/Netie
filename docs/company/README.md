@@ -35,6 +35,7 @@ because of `docs/decisions/DR-0003-services-line-handbook-and-rendered-site.md`.
 | How do we get known without faking it? | [Marketing plan](MARKETING-PLAN.md) | account lead |
 | How do the email, LinkedIn, tender and investor pipelines run? | [Outbound pipelines](OUTBOUND-PIPELINES.md) | account lead |
 | How do we approach each industry? | [Industry playbooks](INDUSTRY-PLAYBOOKS.md) | solution lead |
+| Where does company knowledge live, and how is it labelled and connected? | [Knowledge base](KNOWLEDGE-BASE.md) | solution lead |
 | Where would we fail today? | [Simulations](SIMULATIONS.md) | founder |
 | What does this term mean? | [Glossary](GLOSSARY.md) | solution lead |
 
@@ -66,7 +67,7 @@ market to lead        lead to cash                 deliver                      
 
 - Measured: the gate in rule 6 runs in `scripts/test_handbook.py` and is shown able to fail on each rule.
 - Measured: the research snapshots record which pages were opened and which facts could not be confirmed.
-- Assumed: that this set of fifteen pages is the right minimum. It came from a public
+- Assumed: that this set of sixteen pages is the right minimum. It came from a public
   document inventory in snapshot A, not from running the company.
 - Not done: no page has been reviewed by a lawyer, an accountant or a customer.
 

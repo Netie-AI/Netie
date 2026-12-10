@@ -36,6 +36,26 @@ HANDBOOK_DENY = (
 # Headings in SIMULATIONS.md that describe no invented deal. Every other heading must say SIMULATION.
 SIM_PLAIN_HEADINGS = ("Gap register", "What is measured and what is assumed", "Sources")
 
+# The handbook is read in the order the company works, not in alphabetical order.
+# Every docs/company page sits in exactly one group. test_handbook.py fails on a stray page.
+HANDBOOK_GROUPS: list[tuple[str, list[str]]] = [
+    ("Start here", ["README.md"]),
+    ("How the company is built", ["ORGANISATION.md", "PROCESS-MAP.md", "KNOWLEDGE-BASE.md"]),
+    ("Sell", ["SERVICE-CATALOGUE.md", "SALES-PLAYBOOK.md", "MARKETING-PLAN.md", "OUTBOUND-PIPELINES.md",
+              "INDUSTRY-PLAYBOOKS.md"]),
+    ("Deliver", ["DELIVERY-METHOD.md", "DEPLOYMENT-GUIDES.md", "SAFETY-AND-SECURITY.md"]),
+    ("Run the company", ["FINANCE-AND-ADMIN.md", "LEGAL-PACK.md", "COMPLIANCE-ROADMAP.md"]),
+    ("Reference", ["GLOSSARY.md", "SIMULATIONS.md"]),
+]
+
+# Who is reading -> where they start. Shown on the home page. Targets must exist.
+START_BY_READER: list[tuple[str, list[str]]] = [
+    ("A buyer", [f"{COMPANY}/SERVICE-CATALOGUE.md", f"{COMPANY}/DELIVERY-METHOD.md", f"{COMPANY}/SAFETY-AND-SECURITY.md"]),
+    ("A new engineer", [f"{COMPANY}/ORGANISATION.md", f"{COMPANY}/DEPLOYMENT-GUIDES.md", f"{COMPANY}/GLOSSARY.md", "NETIE.md"]),
+    ("Someone selling", [f"{COMPANY}/SALES-PLAYBOOK.md", f"{COMPANY}/OUTBOUND-PIPELINES.md", f"{COMPANY}/INDUSTRY-PLAYBOOKS.md"]),
+    ("The founder", ["STATUS.md", f"{COMPANY}/SIMULATIONS.md", f"{COMPANY}/COMPLIANCE-ROADMAP.md"]),
+]
+
 # (section title, [glob relative to repo root]). Order is the site nav order.
 SECTIONS: list[tuple[str, list[str]]] = [
     ("Constitution", ["NETIE.md", "STATUS.md"]),
@@ -45,7 +65,7 @@ SECTIONS: list[tuple[str, list[str]]] = [
     ("Architecture (TAS)", ["TAS/*.md"]),
     ("Decisions", ["docs/decisions/DR-*.md"]),
     ("Operating rules", ["Internal/Rules/*.md", "Internal/Workflow/*.md", "Internal/Agents/*.md"]),
-    ("Ecosystem", ["ecosystem/ECOSYSTEM.md", "exposure/README.md", "exposure/AGENTS.md"]),
+    ("Ecosystem", ["ecosystem/ECOSYSTEM.md", "ecosystem/ESTATE-ONTOLOGY.md", "exposure/README.md", "exposure/AGENTS.md"]),
     ("Research snapshots (archive)", ["docs/bin/research-*/*.md"]),
 ]
 
@@ -104,6 +124,15 @@ def validate_page(path: Path) -> list[str]:
     return problems
 
 
+def placement(names: set[str], groups: list[tuple[str, list[str]]] | None = None) -> list[str]:
+    """Every handbook page is in exactly one group, and every grouped page exists."""
+    listed = [name for _title, pages in (groups or HANDBOOK_GROUPS) for name in pages]
+    problems = [f"{name}: not placed in any handbook group" for name in sorted(names - set(listed))]
+    problems += [f"{name}: grouped but the page does not exist" for name in sorted(set(listed) - names)]
+    problems += [f"{name}: placed in more than one group" for name in sorted({n for n in listed if listed.count(n) > 1})]
+    return problems
+
+
 def validate(company_dir: Path | None = None) -> list[str]:
     base = company_dir or (ROOT / COMPANY)
     pages = sorted(base.glob("*.md"))
@@ -112,6 +141,10 @@ def validate(company_dir: Path | None = None) -> list[str]:
         problems.append(f"{base.name}: README.md is required as the handbook front page")
     for page in pages:
         problems.extend(validate_page(page))
+    if company_dir is None:
+        problems.extend(placement({p.name for p in pages}))
+        for reader, targets in START_BY_READER:
+            problems += [f"start-here for {reader}: {t} does not exist" for t in targets if not (ROOT / t).is_file()]
     return problems
 
 
@@ -136,23 +169,39 @@ def assemble(out: Path = OUT) -> dict[str, object]:
         f"Built from commit `{_commit()}`.",
         "",
     ]
+    def link(rel: str) -> str:
+        return f"[{page_title(ROOT / rel)}]({rel.replace(' ', '%20')})"
+
+    index += ["## Start here", "", "| If you are | Read |", "|---|---|"]
+    index += [f"| {reader} | {', then '.join(link(t) for t in targets)} |" for reader, targets in START_BY_READER]
+    index.append("")
     count = 0
     for title, files in sources():
         if not files:
             continue
-        entries: list[dict[str, str]] = []
         index += [f"## {title}", ""]
-        for src in files:
-            rel = src.relative_to(ROOT).as_posix()
-            dest = docs / rel
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(src, dest)
-            label = page_title(src)
-            entries.append({label: rel})
-            index.append(f"- [{label}]({rel.replace(' ', '%20')})")
-            count += 1
-        index.append("")
-        nav.append({title: entries})
+        by_name = {src.name: src for src in files}
+        grouped = title == "Company handbook"
+        groups = [(g, [by_name[n] for n in names]) for g, names in HANDBOOK_GROUPS] if grouped else [("", files)]
+        section: list[dict[str, object]] = []
+        for group, members in groups:
+            entries: list[dict[str, str]] = []
+            if grouped:
+                index += [f"**{group}**", ""]
+            for src in members:
+                rel = src.relative_to(ROOT).as_posix()
+                dest = docs / rel
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                text = src.read_text(encoding="utf-8")
+                if grouped:  # two header lines read as one paragraph in HTML. Keep them apart.
+                    text = re.sub(r"^(Owner: .+)\n(Status: .+)$", r"**\1**  \n**\2**", text, count=1, flags=re.M)
+                dest.write_text(text, encoding="utf-8")
+                entries.append({page_title(src): rel})
+                index.append(f"- {link(rel)}")
+                count += 1
+            index.append("")
+            section.extend([{group: entries}] if grouped else entries)
+        nav.append({title: section})
     (docs / "index.md").write_text("\n".join(index) + "\n", encoding="utf-8")
     config = {
         "site_name": "Netie",
@@ -163,7 +212,7 @@ def assemble(out: Path = OUT) -> dict[str, object]:
         "copyright": f"Generated from Netie-AI/Netie at {_commit()}. The repository is the source.",
         "docs_dir": "docs",
         "site_dir": "site",
-        "theme": {"name": "material", "features": ["navigation.sections", "navigation.top", "search.suggest", "content.action.view"]},
+        "theme": {"name": "material", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "toc.follow", "search.suggest", "search.highlight", "content.action.view"]},
         "markdown_extensions": ["tables", "admonition", {"toc": {"permalink": True}}],
         "nav": nav,
     }
