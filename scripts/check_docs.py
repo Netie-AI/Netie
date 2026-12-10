@@ -45,6 +45,10 @@ REQUIRED = [
     "ecosystem/ECOSYSTEM.md",
     "docs/decisions/DR-0002-adopt-and-rebrand-permissive-upstreams.md",
     "scripts/ecosystem.py",
+    "docs/decisions/DR-0003-services-line-handbook-and-rendered-site.md",
+    "docs/company/README.md",
+    "scripts/build_handbook.py",
+    "Software Blueprint/Exposure/PRD-003-outbound-pipeline.md",
 ]
 
 ASCII_ROOTS = [

@@ -58,6 +58,10 @@ REFUSALS: dict[str, str] = {
     "send_without_approve": (
         "Will not send a message that a named person has not approved. Run outbound approve first."
     ),
+    "text_changed_after_approval": (
+        "The message text changed after it was approved. Approval covers the exact text. "
+        "Draft it again and get it approved again."
+    ),
     "suppressed_contact": (
         "This address or domain asked not to be contacted. It stays suppressed."
     ),

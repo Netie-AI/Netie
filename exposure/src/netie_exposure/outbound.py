@@ -10,6 +10,7 @@ sends the message by hand and marks it sent. There is no automation path for the
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -17,7 +18,7 @@ import smtplib
 import sqlite3
 import urllib.parse
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from email.message import EmailMessage
 from pathlib import Path
 from typing import Any, Callable
@@ -45,6 +46,12 @@ CONSENT_FIRST = ("MY", "ID")
 # Hard ceiling per mailbox per day. The pack does personal outreach, never bulk mail.
 MAX_DAILY_CAP = 30
 DEFAULT_DAILY_CAP = 15
+# Rolling ceilings across all touches. Singapore's Spam Control Act treats same-or-similar
+# messages as bulk above 100 in 24 hours, 1,000 in 30 days or 10,000 in a year
+# (docs/bin/research-2026-12/D-outbound-marketing.md). These stay under each limb.
+ROLLING_CAPS = ((30, 900), (365, 9000))
+# A reply or a decision ends the sequence. No further touch is drafted.
+SEQUENCE_STOPPED = ("replied", "meeting", "proposal", "won", "lost")
 TENDER_QUESTIONS = (
     "buyer_known",        # we have spoken to someone at the buyer
     "scope_fits",         # at least 70 percent of scope is a listed Netie service
@@ -106,7 +113,7 @@ def connect(path: str | Path | None = None) -> sqlite3.Connection:
             step INTEGER NOT NULL, channel TEXT NOT NULL,
             subject TEXT NOT NULL, body TEXT NOT NULL,
             status TEXT NOT NULL DEFAULT 'draft',
-            approved_by TEXT, approved_at TEXT, sent_at TEXT, error TEXT,
+            approved_by TEXT, approved_at TEXT, approved_hash TEXT, sent_at TEXT, error TEXT,
             created_at TEXT NOT NULL,
             UNIQUE (prospect_id, step, channel)
         );
@@ -130,6 +137,10 @@ def _http_url(url: str) -> urllib.parse.SplitResult:
     if parts.scheme not in ("http", "https") or not parts.netloc:
         raise ValueError(f"source_url must be an http(s) URL, got {url!r}")
     return parts
+
+
+def text_hash(subject: str, body: str) -> str:
+    return hashlib.sha256((subject + "\n" + body).encode("utf-8")).hexdigest()
 
 
 def is_suppressed(conn: sqlite3.Connection, email: str) -> bool:
@@ -243,6 +254,8 @@ def draft_touch(
         raise KeyError(f"no prospect {prospect_id}")
     if row["stage"] == "suppressed" or is_suppressed(conn, row["email"]):
         refuse("suppressed_contact")
+    if row["stage"] in SEQUENCE_STOPPED:
+        raise ValueError(f"sequence stopped: prospect is at stage {row['stage']!r}. Write to them by hand.")
     steps = sequences()[row["segment"]]
     if not 1 <= step <= len(steps):
         raise ValueError(f"step must be 1..{len(steps)} for segment {row['segment']}")
@@ -267,16 +280,29 @@ def draft_touch(
 
 
 def approve(conn: sqlite3.Connection, touch_id: int, approver: str) -> None:
-    """A named human approves one draft. This is the only path from draft to sendable."""
+    """A named human approves one draft. This is the only path from draft to sendable.
+
+    The approval is bound to the exact text: a hash of subject and body is stored, and
+    send() refuses if the text no longer matches it.
+    """
     if not approver.strip():
         raise ValueError("approver name is required")
-    with conn:
-        cur = conn.execute(
-            "UPDATE touches SET status='approved', approved_by=?, approved_at=? WHERE id=? AND status='draft'",
-            (approver.strip(), _now(), touch_id),
-        )
-    if cur.rowcount != 1:
+    row = conn.execute("SELECT subject, body FROM touches WHERE id=? AND status='draft'", (touch_id,)).fetchone()
+    if row is None:
         raise KeyError(f"touch {touch_id} is not a draft")
+    with conn:
+        conn.execute(
+            "UPDATE touches SET status='approved', approved_by=?, approved_at=?, approved_hash=? WHERE id=?",
+            (approver.strip(), _now(), text_hash(row["subject"], row["body"]), touch_id),
+        )
+
+
+def sent_since(conn: sqlite3.Connection, days: int) -> int:
+    since = (datetime.now(timezone.utc) - timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    row = conn.execute(
+        "SELECT COUNT(*) AS n FROM touches WHERE channel='email' AND status='sent' AND sent_at >= ?", (since,)
+    ).fetchone()
+    return int(row["n"])
 
 
 def sent_today(conn: sqlite3.Connection) -> int:
@@ -319,6 +345,8 @@ def send(
         raise KeyError(f"no touch {touch_id}")
     if row["status"] != "approved" or not row["approved_by"]:
         refuse("send_without_approve")
+    if row["approved_hash"] != text_hash(row["subject"], row["body"]):
+        refuse("text_changed_after_approval")
     if row["channel"] != "email":
         raise ValueError(f"{row['channel']} is sent by hand. Use mark_sent after a person sends it.")
     if row["stage"] == "suppressed" or is_suppressed(conn, row["email"]):
@@ -329,6 +357,9 @@ def send(
         return {"ok": True, "dry_run": True, "touch": touch_id, "to": row["email"], "note": "DRY RUN. Nothing was sent."}
     if sent_today(conn) >= daily_cap:
         return {"ok": False, "dry_run": False, "touch": touch_id, "error": f"daily cap {daily_cap} reached"}
+    for days, cap in ROLLING_CAPS:
+        if sent_since(conn, days) >= cap:
+            return {"ok": False, "dry_run": False, "touch": touch_id, "error": f"{days}-day cap {cap} reached"}
     msg = EmailMessage()
     msg["From"] = f"{sender.name} <{sender.email}>"
     msg["To"] = row["email"]
@@ -360,6 +391,8 @@ def mark_sent(conn: sqlite3.Connection, touch_id: int) -> None:
         raise KeyError(f"no touch {touch_id}")
     if row["status"] != "approved":
         refuse("send_without_approve")
+    if row["approved_hash"] != text_hash(row["subject"], row["body"]):
+        refuse("text_changed_after_approval")
     if row["channel"] == "email":
         raise ValueError("email touches are sent with send(), not mark_sent()")
     _record_sent(conn, touch_id, row["prospect_id"])

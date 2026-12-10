@@ -109,6 +109,51 @@ def test_no_send_without_a_named_approval(conn):
     assert (row["status"], row["approved_by"]) == ("sent", "Jian Hong")
 
 
+def test_approval_covers_the_exact_text(conn):
+    tid = ob.draft_touch(conn, _prospect(conn), step=1, opener=OPENER, sender=SENDER)
+    ob.approve(conn, tid, "Jian Hong")
+    # Something edits the row after the person approved it.
+    conn.execute("UPDATE touches SET body = body || ' PS: we are the cheapest.' WHERE id=?", (tid,))
+    sent = []
+    with _refused("text_changed_after_approval"):
+        ob.send(conn, tid, sender=SENDER, live=True, transport=sent.append)
+    assert sent == []
+    manual = ob.draft_touch(conn, _prospect(conn, email="b@acme.test"), step=1, opener=OPENER, sender=SENDER, channel="linkedin_manual")
+    ob.approve(conn, manual, "Jian Hong")
+    conn.execute("UPDATE touches SET subject = 'changed' WHERE id=?", (manual,))
+    with _refused("text_changed_after_approval"):
+        ob.mark_sent(conn, manual)
+
+
+def test_a_reply_stops_the_sequence(conn):
+    pid = _prospect(conn)
+    ob.draft_touch(conn, pid, step=1, opener=OPENER, sender=SENDER)
+    ob.set_stage(conn, pid, "replied")
+    with pytest.raises(ValueError, match="sequence stopped"):
+        ob.draft_touch(conn, pid, step=2, opener=OPENER, sender=SENDER)
+    assert conn.execute("SELECT COUNT(*) FROM touches").fetchone()[0] == 1
+
+
+def test_rolling_caps_stay_under_the_bulk_limbs(conn, monkeypatch):
+    assert ob.MAX_DAILY_CAP < 100
+    assert dict(ob.ROLLING_CAPS)[30] < 1000 and dict(ob.ROLLING_CAPS)[365] < 10000
+    monkeypatch.setattr(ob, "ROLLING_CAPS", ((30, 1),))
+    tids = []
+    for i in range(2):
+        tid = ob.draft_touch(conn, _prospect(conn, email=f"r{i}@acme.test"), step=1, opener=OPENER, sender=SENDER)
+        ob.approve(conn, tid, "Jian Hong")
+        tids.append(tid)
+    sent = []
+    assert ob.send(conn, tids[0], sender=SENDER, live=True, transport=sent.append)["ok"] is True
+    # Yesterday's send still counts inside the 30-day window, but not against today's cap.
+    conn.execute("UPDATE touches SET sent_at = ? WHERE id=?", ("2000-01-01T00:00:00Z", tids[0]))
+    assert ob.send(conn, tids[1], sender=SENDER, live=True, transport=sent.append)["ok"] is True
+    conn.execute("UPDATE touches SET status='approved', sent_at=NULL WHERE id=?", (tids[0],))
+    blocked = ob.send(conn, tids[0], sender=SENDER, live=True, transport=sent.append)
+    assert blocked["ok"] is False and "30-day cap 1" in blocked["error"]
+    assert len(sent) == 2
+
+
 def test_send_is_a_labelled_dry_run_by_default(conn):
     tid = ob.draft_touch(conn, _prospect(conn), step=1, opener=OPENER, sender=SENDER)
     ob.approve(conn, tid, "Jian Hong")

@@ -109,6 +109,7 @@ python -m netie_exposure outbound report            # funnel counts, no personal
 | Rule | Enforced by |
 |------|-------------|
 | No send without a named approval | `outbound.send` + `test_no_send_without_a_named_approval` |
+| Approval covers the exact text (hash checked at send) | `test_approval_covers_the_exact_text` |
 | Dry run unless `--live` and `EXPOSURE_OUTBOUND_SEND=1` | `test_send_is_a_labelled_dry_run_by_default`, `test_cli_round_trip_stays_dry` |
 | Suppression checked at add, draft and send | `test_suppression_*` |
 | No bought lists, no contacts from social sites | `test_prospect_needs_a_provable_source` |
@@ -116,6 +117,8 @@ python -m netie_exposure outbound report            # funnel counts, no personal
 | Every draft has a personal opener, sender identity and opt-out | `test_draft_*` |
 | Claims gate on every draft (no unearned certifications, no employer-name credential) | `test_draft_refuses_denied_claims` |
 | Daily cap per mailbox, hard ceiling 30 | `test_daily_cap_holds_and_bulk_is_refused` |
+| Rolling 30-day and 365-day ceilings under the Singapore bulk limbs | `test_rolling_caps_stay_under_the_bulk_limbs` |
+| A reply ends the sequence | `test_a_reply_stops_the_sequence` |
 | LinkedIn and WhatsApp are drafted here, sent by hand | `test_manual_channels_are_never_sent_by_code` |
 | A failed send is recorded on the row | `test_failed_send_is_recorded_not_hidden` |
 
