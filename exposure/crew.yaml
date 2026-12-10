@@ -9,6 +9,7 @@ name: exposure
 engine: cortex
 version: 0.1.0
 social_posting: off
+outbound_sending: off
 north_star:
   linkedin_followers: 100000
   note: organic only; this file is not a follower factory
@@ -52,6 +53,24 @@ roles:
   marketing:
     combines: [linkedin, reddit, github, news, hire, invite]
     after: closer
+    publishes: false
+
+  # Outbound (PRD-003). Draft and record only. A named person approves each touch.
+  prospector:
+    finds: [inbound_briefings, referrals, event_lists, company_public_pages, official_registries]
+    never: [bought_lists, linkedin_harvest]
+    publishes: false
+  writer:
+    drafts: outbound_touches
+    needs: personal_opener_with_public_source
+    publishes: false
+  bid_desk:
+    watches: tender_portals
+    decides: bid_or_no_bid_from_six_answers
+    publishes: false
+  investor_desk:
+    drafts: investor_touches
+    route: warm_intro_first
     publishes: false
 
 scale:

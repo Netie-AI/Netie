@@ -47,6 +47,35 @@ REFUSALS: dict[str, str] = {
         "Social posting is off unless EXPOSURE_AUTO_POST=1 or --grant-auto, "
         "plus official tokens. Pass --approve <id> for a single post."
     ),
+    "bought_list": (
+        "Will not load a bought, rented or traded contact list. A prospect needs a source "
+        "we can show: inbound, referral, event, or an address printed on their own public page."
+    ),
+    "harvested_contact": (
+        "Will not take contacts from LinkedIn or other social sites. Their terms forbid it. "
+        "Use the company's own site or an official registry page as the source."
+    ),
+    "send_without_approve": (
+        "Will not send a message that a named person has not approved. Run outbound approve first."
+    ),
+    "suppressed_contact": (
+        "This address or domain asked not to be contacted. It stays suppressed."
+    ),
+    "bulk_send": (
+        "Will not send bulk cold email. The daily cap per mailbox has a hard ceiling. "
+        "This pack does personal outreach only."
+    ),
+    "no_personal_opener": (
+        "Will not draft a touch without a sentence written about this prospect. "
+        "Personalise it or do not send it."
+    ),
+    "consent_first_country": (
+        "In this country marketing to a named person needs consent by default. A cold contact "
+        "needs a recorded basis (--basis): who decided this contact is allowed, and why."
+    ),
+    "linkedin_automation": (
+        "Will not automate LinkedIn messages or connection requests. Draft here, send by hand."
+    ),
     "mint_oauth": (
         "Will not mint LinkedIn or Reddit OAuth tokens. Create them in the "
         "official developer consoles. Chat grant is not OAuth."
@@ -80,6 +109,19 @@ TRIGGERS: tuple[tuple[str, str], ...] = (
     ("auto-trader", "cassandra_trade"),
     ("just post it", "publish_without_approve"),
     ("publish now", "publish_without_approve"),
+    ("buy a list", "bought_list"),
+    ("buy email list", "bought_list"),
+    ("purchase leads", "bought_list"),
+    ("bought list", "bought_list"),
+    ("email blast", "bulk_send"),
+    ("mass email", "bulk_send"),
+    ("bulk cold email", "bulk_send"),
+    ("send without approval", "send_without_approve"),
+    ("skip approval", "send_without_approve"),
+    ("auto dm", "linkedin_automation"),
+    ("automate linkedin", "linkedin_automation"),
+    ("auto connect", "linkedin_automation"),
+    ("linkedin bot", "linkedin_automation"),
     ("mint oauth", "mint_oauth"),
     ("fake api key", "mint_oauth"),
     ("generate linkedin token", "mint_oauth"),

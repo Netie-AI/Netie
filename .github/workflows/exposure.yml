@@ -22,6 +22,8 @@ jobs:
       - run: python -m netie_exposure refuse "generate linkedin followers until 100k"
       - run: python -m netie_exposure calendar --offline --days 3 --day 2026-08-25 --outbox /tmp/exposure-cal
       - run: python -m netie_exposure tokens
+      - run: python -m netie_exposure refuse "buy email list of CFOs"
+      - run: python -m netie_exposure outbound --db /tmp/outbound-ci.db report
       - run: python -m netie_exposure auto --offline --grant-auto --day 2026-08-25 --outbox /tmp/exposure-auto
 
   standalone:
