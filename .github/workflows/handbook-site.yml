@@ -1,0 +1,50 @@
+name: handbook-site
+
+# Renders the estate to a static site (DR-0003). Pull requests build and upload the site as
+# an artifact. Pushes to main deploy it to GitHub Pages. The custom domain wiki.netie.ai is
+# set once in repo Settings > Pages, with a DNS CNAME wiki -> netie-ai.github.io.
+
+on:
+  pull_request:
+    paths: ["**.md", "scripts/build_handbook.py", "scripts/test_handbook.py", ".github/workflows/handbook-site.yml"]
+  push:
+    branches: [main]
+    paths: ["**.md", "scripts/build_handbook.py", ".github/workflows/handbook-site.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: handbook-site-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "mkdocs-material>=9.5,<10"
+      - run: cd scripts && python3 test_handbook.py
+      - run: python3 scripts/build_handbook.py build
+      - run: test -f build/handbook/site/index.html && test -f build/handbook/site/docs/company/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/handbook/site
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

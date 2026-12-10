@@ -11,6 +11,7 @@
 - `README.md`, `AGENTS.md`, and `CLAUDE.md` bind agents to `NETIE.md`: depend, port with notices, or reimplement. No vendored upstream trees.
 - Founder apply-all: `python3 scripts/apply_product_patches.py --dry-run`. Product remotes clone-yes push-403. 404: AirGPT, Space, Cortex-Crew. Keys.txt gone; founder must revoke. C2/MIN_TESTS stand.
 - Measured 2026-09-26: `test_sibling_patches.py` fails `git apply` on fresh public clones (constructor `test.yml` already present; Cortex, dms, OpenVault, Pointer, Control hunks rejected). Pre-existing. Do not claim those patches still apply.
+- Company handbook and outbound (DR-0003, **proposed**; PRD-003, draft): `docs/company/` reference pages, site renderer `scripts/build_handbook.py` (target `wiki.netie.ai`, not deployed), outbound pipeline in `exposure/` with sending off. Measured 2026-12-10: exposure 70 tests pass, 12 of 12 guard mutations caught. No touch sent, no customer, handbook is method not experience. This is a third front against the two-epic WIP law.
 
 ## Next (founder clicks)
 
@@ -18,6 +19,8 @@
 2. Create private `Netie-AI` repos for the first forks (suggest freeide, freeroute, airgpt) and grant this agent write.
 3. Revoke the leaked keys. Contents write on product remotes. Create Cortex-Crew.
 4. Answer the two unresolved names in `ecosystem/ECOSYSTEM.md` (openwillow/zillow, Andrew Ng openwork).
+5. Merge or reject the DR-0003 PR. On merge: enable Pages (build type: Actions), set custom domain `wiki.netie.ai`, add DNS CNAME `wiki` -> `netie-ai.github.io`.
+6. Before any live outbound send: sender identity, sending mailbox and domain, and the named sender's right to sell (gaps 10 to 12 in `docs/company/SIMULATIONS.md`).
 
 ## Later
 

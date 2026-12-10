@@ -1,0 +1,67 @@
+{
+  "note": "Three short touches per segment. {opener} is written per prospect by a person or agent and must cite something public about THEM. No customer names, no invented numbers. Edit freely; every draft still passes the claims gate.",
+  "segments": {
+    "operations": [
+      {
+        "subject": "{company}: the weekly work nobody wants",
+        "body": "Hi {first_name},\n\n{opener}\n\nWe are a small team that finds the work people repeat every week (minutes, follow-ups, report packs), writes it down as steps, and builds AI assistants that do the first draft. A person approves anything that goes out, and every run is logged.\n\nWe start with a 2 to 3 week field assessment at a fixed fee. You get a ranked list of tasks with the hours each one costs today.\n\nWould a 20 minute call next week be useful?"
+      },
+      {
+        "subject": "Re: {company}: the weekly work nobody wants",
+        "body": "Hi {first_name},\n\n{opener}\n\nOne thing that may help you judge us quickly: our method page shows the five steps we follow and what you receive at the end of each. It is at https://netie.ai/services/\n\nIf this is not yours to look at, who in {company} owns it?"
+      },
+      {
+        "subject": "Closing the loop, {first_name}",
+        "body": "Hi {first_name},\n\n{opener}\n\nI will not keep writing. If the timing is wrong, a one-word reply (later / no) is enough and I will act on it.\n\nIf it is useful later, the briefing form is at https://netie.ai/#brief"
+      }
+    ],
+    "finance": [
+      {
+        "subject": "{company}: hours you can put a number on",
+        "body": "Hi {first_name},\n\n{opener}\n\nMost AI pilots never reach a number finance will accept. Our field assessment ends with one: for each repeat task, the hours it costs today and what it needs before an assistant can take the first draft. Fixed fee, 2 to 3 weeks, read-only access.\n\nA person approves every output, and each run keeps a record of the files used and who approved.\n\nIs a 20 minute call worth it?"
+      },
+      {
+        "subject": "Re: {company}: hours you can put a number on",
+        "body": "Hi {first_name},\n\n{opener}\n\nThe commercial shape is simple: each phase is a fixed fee on one purchase order, quoted in writing after a briefing. Details: https://netie.ai/services/\n\nIf someone else owns this, I am happy to be redirected."
+      },
+      {
+        "subject": "Closing the loop, {first_name}",
+        "body": "Hi {first_name},\n\n{opener}\n\nLast note from me. A one-word reply (later / no) is enough and I will act on it."
+      }
+    ],
+    "delivery": [
+      {
+        "subject": "{company}: review packs and minutes, drafted",
+        "body": "Hi {first_name},\n\n{opener}\n\nDelivery teams lose hours to review-pack checks, meeting minutes and follow-ups. We build assistants that prepare those drafts inside the chat tool the team already uses. Nothing is sent until the delivery lead says yes.\n\nWe start by sitting with the team for 2 to 3 weeks and writing down what actually repeats.\n\nOpen to a 20 minute call?"
+      },
+      {
+        "subject": "Re: {company}: review packs and minutes, drafted",
+        "body": "Hi {first_name},\n\n{opener}\n\nIf it helps, the method and what you receive per phase is here: https://netie.ai/services/\n\nWho else in {company} should see this?"
+      },
+      {
+        "subject": "Closing the loop, {first_name}",
+        "body": "Hi {first_name},\n\n{opener}\n\nLast note from me. A one-word reply (later / no) is enough and I will act on it."
+      }
+    ],
+    "partner": [
+      {
+        "subject": "Subcontract capacity for AI assistant work",
+        "body": "Hi {first_name},\n\n{opener}\n\nWe are a small engineering team in Malaysia. We do the field work on AI assistant projects: mapping repeat work, building assistants with an approval step, and on-site AI server setup. We are looking to work under a prime on one project where you need hands.\n\nWould you be open to a short call to see if there is a fit?"
+      },
+      {
+        "subject": "Re: Subcontract capacity for AI assistant work",
+        "body": "Hi {first_name},\n\n{opener}\n\nOur services and delivery steps are at https://netie.ai/services/ and our code is public at https://github.com/Netie-AI\n\nIf partnerships sit with someone else at {company}, please point me there."
+      }
+    ],
+    "investor": [
+      {
+        "subject": "Netie: accountable AI for business, Malaysia",
+        "body": "Hi {first_name},\n\n{opener}\n\nNetie builds the layer that makes AI accountable enough to run a business on: every answer carries its evidence, every write goes through a gate, and the system refuses rather than guesses. The code is open at https://github.com/Netie-AI and we fund the work through a services line.\n\nWe are pre-revenue and not raising on a deadline. I would value 20 minutes of your view on the thesis. One-page summary on request."
+      },
+      {
+        "subject": "Re: Netie: accountable AI for business, Malaysia",
+        "body": "Hi {first_name},\n\n{opener}\n\nIf it is easier, the white paper is in the public repo: https://github.com/Netie-AI/Netie\n\nNo reply needed if this is outside your focus."
+      }
+    ]
+  }
+}

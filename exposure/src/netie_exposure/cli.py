@@ -15,6 +15,7 @@ from netie_exposure.crew import summary as crew_summary
 from netie_exposure.drafts import render_queue
 from netie_exposure.growth import render as render_growth
 from netie_exposure.growth import snapshot
+from netie_exposure import outbound as ob
 from netie_exposure.post import MissingTokens, post_draft
 from netie_exposure.refuse import ExposureRefusal, check_request
 from netie_exposure.run import run_crew
@@ -222,6 +223,69 @@ def cmd_refuse_demo(args: argparse.Namespace) -> int:
     return 1
 
 
+def _fetch_briefings(url: str, token: str) -> list[dict[str, object]]:
+    import urllib.request
+
+    req = urllib.request.Request(url, headers={"Authorization": f"Bearer {token}", "User-Agent": "netie-exposure"})
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        payload = json.loads(resp.read().decode("utf-8"))
+    return payload["briefings"] if isinstance(payload, dict) else payload
+
+
+def cmd_outbound(args: argparse.Namespace) -> int:
+    """Prospects -> drafts -> approve -> send. Sending is off unless --live and the env switch."""
+    conn = ob.connect(args.db)
+    sender = ob.Sender.from_env()
+    act = args.action
+    if act == "add":
+        pid = ob.add_prospect(
+            conn, company=args.company, contact=args.contact, email=args.email, role=args.role,
+            country=args.country, segment=args.segment, source_kind=args.source_kind,
+            source_url=args.source_url, note=args.note, basis=args.basis,
+        )
+        print(f"prospect {pid} stored")
+    elif act == "draft":
+        tid = ob.draft_touch(conn, args.prospect, step=args.step, opener=args.opener, sender=sender, channel=args.channel)
+        row = conn.execute("SELECT subject, body FROM touches WHERE id=?", (tid,)).fetchone()
+        print(f"touch {tid} drafted (status: draft)\n\nSubject: {row['subject']}\n\n{row['body']}")
+    elif act == "approve":
+        ob.approve(conn, args.touch, args.by)
+        print(f"touch {args.touch} approved by {args.by}")
+    elif act == "send":
+        live = bool(args.live) and os.environ.get("EXPOSURE_OUTBOUND_SEND") == "1"
+        if args.live and not live:
+            print("EXPOSURE_OUTBOUND_SEND is not 1, so this is a dry run.", file=sys.stderr)
+        result = ob.send(conn, args.touch, sender=sender, live=live, daily_cap=args.daily_cap)
+        json.dump(result, sys.stdout, indent=2)
+        sys.stdout.write("\n")
+        return 0 if result["ok"] else 5
+    elif act == "mark-sent":
+        ob.mark_sent(conn, args.touch)
+        print(f"touch {args.touch} recorded as sent by hand")
+    elif act == "stage":
+        ob.set_stage(conn, args.prospect, args.stage)
+        print(f"prospect {args.prospect} -> {args.stage}")
+    elif act == "suppress":
+        n = ob.suppress(conn, args.value, args.reason)
+        print(f"suppressed {args.value} ({n} prospects updated)")
+    elif act == "import-briefings":
+        token = os.environ.get("LEADS_ADMIN_TOKEN", "")
+        if not token:
+            print("LEADS_ADMIN_TOKEN is not set", file=sys.stderr)
+            return 4
+        print(json.dumps(ob.import_briefings(conn, _fetch_briefings(args.url, token))))
+    elif act == "tender-add":
+        tid = ob.tender_add(conn, title=args.title, buyer=args.buyer, country=args.country, url=args.url, closes=args.closes)
+        print(f"tender {tid} stored (status: watch)")
+    elif act == "tender-decide":
+        answers = {q: (q in args.yes) for q in ob.TENDER_QUESTIONS}
+        print(json.dumps(ob.tender_decide(conn, args.tender, answers)))
+    elif act == "report":
+        json.dump(ob.report(conn), sys.stdout, indent=2)
+        sys.stdout.write("\n")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="netie-exposure",
@@ -290,6 +354,48 @@ def build_parser() -> argparse.ArgumentParser:
     x = sub.add_parser("refuse", help="show the refusal for a disallowed tactic")
     x.add_argument("scenario")
     x.set_defaults(func=cmd_refuse_demo)
+    o = sub.add_parser("outbound", help="prospects -> drafts -> approve -> send (sending off by default)")
+    o.add_argument("--db", default=None, help="SQLite path (default: $EXPOSURE_OUTBOUND_DB or ~/.netie/outbound.db)")
+    osub = o.add_subparsers(dest="action", required=True)
+    oa = osub.add_parser("add", help="store one prospect with a provable source")
+    for flag in ("--company", "--contact", "--email", "--country", "--source-url"):
+        oa.add_argument(flag, required=True)
+    oa.add_argument("--segment", required=True, choices=sorted(ob.sequences()))
+    oa.add_argument("--source-kind", required=True, help="one of: " + ", ".join(ob.SOURCE_KINDS))
+    oa.add_argument("--role", default="")
+    oa.add_argument("--note", default="")
+    oa.add_argument("--basis", default="", help="why this person may be contacted (required for cold contacts in MY and ID)")
+    od = osub.add_parser("draft", help="write one draft touch (needs a personal opener)")
+    od.add_argument("prospect", type=int)
+    od.add_argument("--step", type=int, default=1)
+    od.add_argument("--opener", required=True)
+    od.add_argument("--channel", default="email", choices=ob.CHANNELS)
+    op = osub.add_parser("approve", help="a named person approves one draft")
+    op.add_argument("touch", type=int)
+    op.add_argument("--by", required=True)
+    os_ = osub.add_parser("send", help="send one approved email (dry run unless --live and EXPOSURE_OUTBOUND_SEND=1)")
+    os_.add_argument("touch", type=int)
+    os_.add_argument("--live", action="store_true")
+    os_.add_argument("--daily-cap", type=int, default=ob.DEFAULT_DAILY_CAP)
+    om = osub.add_parser("mark-sent", help="record a manual-channel message a person sent by hand")
+    om.add_argument("touch", type=int)
+    og = osub.add_parser("stage", help="move a prospect to a pipeline stage")
+    og.add_argument("prospect", type=int)
+    og.add_argument("stage", choices=ob.STAGES[:-1])
+    ox = osub.add_parser("suppress", help="never contact this email or domain again")
+    ox.add_argument("value")
+    ox.add_argument("--reason", required=True)
+    oi = osub.add_parser("import-briefings", help="pull briefing requests from the leads API as inbound prospects")
+    oi.add_argument("--url", default="https://netie.ai/api/briefings")
+    ot = osub.add_parser("tender-add", help="track one tender or RFQ")
+    for flag in ("--title", "--buyer", "--country", "--url"):
+        ot.add_argument(flag, required=True)
+    ot.add_argument("--closes", default="")
+    ob_ = osub.add_parser("tender-decide", help="bid or no-bid from six yes/no answers")
+    ob_.add_argument("tender", type=int)
+    ob_.add_argument("--yes", nargs="*", default=[], choices=ob.TENDER_QUESTIONS)
+    osub.add_parser("report", help="funnel counts, no personal data")
+    o.set_defaults(func=cmd_outbound)
     return p
 
 
