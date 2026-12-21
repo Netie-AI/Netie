@@ -766,7 +766,16 @@ the company's definitions and once with them, and shows what made the difference
 query for that Space once, runs it, and keeps it. Later page loads run the kept query and
 use no model. A figure whose table is missing says which table to connect.
 
-**Limits carried unchanged.** Read only. The Space's grants are checked again on every read.
+**The loop (founder, 2026-12-21, from Coframe).** Coframe decides what to change on a
+website, tries it, measures it and learns. The same loop here: the page says what to do
+first, the owner takes it up, and the figure it rests on is kept as it stood that day. Later
+visits show that figure then and now, and the next advice is told what was tried. The page
+never says a step caused a change, because there is no comparison group. Showing different
+website versions to different visitors is not in this amendment: a fair test needs far more
+visitors than a new site has, and that is a different product.
+
+**Limits carried unchanged.** Read only over the customer's data. The page keeps only its own
+queries, advice and steps taken up. The Space's grants are checked again on every read.
 No app authoring (F56). No writeback (F54). A written insight that states a number not
 found in the rows is dropped.
 
