@@ -83,6 +83,7 @@ Do not `git clone` OpenWork or Grok Bot into the tree.
 |---|------|-----------|----------|-----------|---------|
 | F1 | 2026-08-27 | founder dump | copy OpenWork+DeepAgents+Grok Bot 10x | out of scope / this PRD | distill, do not copy |
 | F2 | 2026-12-22 | DMS session (founder) | Feature, verbatim: "make cortex crew like an interative grok bot so we cna sell as a bundle", "help user contorl laptop", "integrate with pointer", "scrap datas, collect, ontolgoise follow the guide" | AMEND-F2 below | proposed, awaiting founder merge |
+| F3 | 2026-12-22 | DMS session (founder) | Feature, verbatim: "a pure new company in client lapotp, should be abel to scrap all tata accrross differnt paltform", "insights, actions, predicitoin", "stable crm app", "tracking, auditing what agent does and how money flows" | AMEND-F3 below | proposed, awaiting founder merge |
 
 ---
 
@@ -136,3 +137,32 @@ figures match a hand check of the same files.
 **Founder decisions.** (1) Accept, edit or reject. (2) NETIE.md calls Crew internal today.
 Selling it needs that line changed by a pull request. (3) Each customer brings their own
 model key or plan. The founder's personal plan is not used for customers.
+
+---
+
+### AMEND-F3 - One place to run a small company - PROPOSED - awaiting founder merge
+
+**What a customer gets.** They type their company name, drop their files or paste a key from
+a service they use, and get: customers, deals and tasks in one place, live figures, a
+forecast with its past error, a themed deck or workbook, and a list of what each helper did.
+
+**Parts.** Gather (files, pages, services in; clean tables out), company record (customers,
+deals, tasks), activity and cost, outputs (deck, workbook, forecast, email draft). The one
+contract for them is `docs/COMPANY_APP.md` in the Cortex repo. DMS stays the only place that
+answers a question about a figure. Crew does not grow a second data engine.
+
+**Upstream choice.** Macro is AGPL-3.0: ideas only. OpenWorker (MIT) is the pattern for
+describing a service. Mem0 and Graphiti (Apache-2.0) and MemPalace (MIT) stay candidates for
+long memory, behind Crew's own memory interface, not adopted here. The rebuilt Grok Bot tree
+(`mybot`) states in its own PROVENANCE file that it carries no source licence, so nothing
+from it may enter a product.
+
+**Not in this amendment.** Sending email or messages without a yes, moving money, storing a
+customer's password, or reading a site against its rules.
+
+**Success.** WHEN a company nobody has seen before loads its files on a clean machine, THE
+SYSTEM SHALL answer ten questions whose answers were worked out by hand beforehand, show how
+many rows it kept and skipped and why, and record every helper action.
+
+**Founder decisions.** (1) Accept, edit or reject. (2) Which online services come first:
+HubSpot, Stripe, Shopify and Airtable are built because they need only a key.
