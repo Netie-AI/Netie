@@ -755,7 +755,7 @@ Acceptance, per epic, on the envelope from `POST /v1/chat/ask` or the Studio vie
 **Founder decisions.** (1) Accept, edit or reject. (2) Direction of frames, (a) or (b).
 (3) Whether the planner goes to a NETIE.md amendment.
 
-### AMEND-F-TBD-121 - Business view and context view - PROPOSED - awaiting founder merge
+### AMEND-F-TBD-121 - Business view and context view - ACCEPTED - founder, 2026-12-22
 
 **What a customer sees.** Connect the sales, stock and invoice tables once. One page then
 shows sales, profit, money owed, who to chase, who went quiet, open deals, low stock and
