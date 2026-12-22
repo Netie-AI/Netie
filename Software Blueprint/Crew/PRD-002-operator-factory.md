@@ -82,12 +82,12 @@ Do not `git clone` OpenWork or Grok Bot into the tree.
 | # | Date | Raised in | Feedback | Routed to | Outcome |
 |---|------|-----------|----------|-----------|---------|
 | F1 | 2026-08-27 | founder dump | copy OpenWork+DeepAgents+Grok Bot 10x | out of scope / this PRD | distill, do not copy |
-| F2 | 2026-12-22 | DMS session (founder) | Feature, verbatim: "make cortex crew like an interative grok bot so we cna sell as a bundle", "help user contorl laptop", "integrate with pointer", "scrap datas, collect, ontolgoise follow the guide" | AMEND-F2 below | proposed, awaiting founder merge |
-| F3 | 2026-12-22 | DMS session (founder) | Feature, verbatim: "a pure new company in client lapotp, should be abel to scrap all tata accrross differnt paltform", "insights, actions, predicitoin", "stable crm app", "tracking, auditing what agent does and how money flows" | AMEND-F3 below | proposed, awaiting founder merge |
+| F2 | 2026-12-22 | DMS session (founder) | Feature, verbatim: "make cortex crew like an interative grok bot so we cna sell as a bundle", "help user contorl laptop", "integrate with pointer", "scrap datas, collect, ontolgoise follow the guide" | AMEND-F2 below | accepted by the founder, 2026-12-22 |
+| F3 | 2026-12-22 | DMS session (founder) | Feature, verbatim: "a pure new company in client lapotp, should be abel to scrap all tata accrross differnt paltform", "insights, actions, predicitoin", "stable crm app", "tracking, auditing what agent does and how money flows" | AMEND-F3 below | accepted by the founder, 2026-12-22 |
 
 ---
 
-### AMEND-F2 - Crew, Pointer and DMS as one bundle - PROPOSED - awaiting founder merge
+### AMEND-F2 - Crew, Pointer and DMS as one bundle - ACCEPTED - founder, 2026-12-22
 
 **What a customer gets.** One helper on their own computer. They ask in plain words. It
 gathers their sales, stock and invoice files, shows each step before it clicks, and puts the
@@ -140,7 +140,7 @@ model key or plan. The founder's personal plan is not used for customers.
 
 ---
 
-### AMEND-F3 - One place to run a small company - PROPOSED - awaiting founder merge
+### AMEND-F3 - One place to run a small company - ACCEPTED - founder, 2026-12-22
 
 **What a customer gets.** They type their company name, drop their files or paste a key from
 a service they use, and get: customers, deals and tasks in one place, live figures, a
