@@ -125,9 +125,11 @@ It is a thin client of OpenVault for custody and of Cortex for brains.
 
 ### Cortex-Crew - the operator factory (plane 4)
 
-**Is:** the internal (later multiplayer) app that hosts Cortex for the people who run
-the estate: live sessions, role skills, ticket runners, the board that shows who is
-doing what. Netie Control is this board's view, not a sibling product.
+**Is:** the app that hosts Cortex for people: a team of helpers, one job each. It has two
+doors on one engine. The company door is sold, as a bundle with DMS and Pointer: set up
+from files, customers and tasks, figures, slides, approvals. The operator door is internal:
+live sessions, role skills, ticket runners, the board that shows who is doing what.
+Netie Control is this board's view, not a sibling product. (Founder, 2026-12-22.)
 
 **Is not:** a second Cortex. It has no `dag_runner`, no ledger, no leave-machine gate.
 It staffs work; Cortex decides what is true and what is allowed. See
@@ -267,7 +269,7 @@ Repositories:
 | AirGPT | 4 | `D:\AirGPT` | `jian-hong/AirGPT` |
 | Pointer | 4 | `D:\Pointer` | `Netie-AI/Pointer` |
 | Constructor | 4 | `D:\constructor` | `Netie-AI/constructor` |
-| Cortex-Crew | 4 | not created | planned; Control folds in; `TAS/TAS-CREW.md` |
+| Cortex-Crew | 4 | in `CortexOS/crew` | `Netie-AI/Cortex`; Control folds in; `TAS/TAS-CREW.md` |
 | Netie-KB | meta | `D:\Netie-KB` | `Netie-AI/Netie-KB` |
 | Netie (this) | meta | `D:\Netie` | `Netie-AI/Netie` |
 
