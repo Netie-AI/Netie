@@ -82,3 +82,87 @@ Do not `git clone` OpenWork or Grok Bot into the tree.
 | # | Date | Raised in | Feedback | Routed to | Outcome |
 |---|------|-----------|----------|-----------|---------|
 | F1 | 2026-08-27 | founder dump | copy OpenWork+DeepAgents+Grok Bot 10x | out of scope / this PRD | distill, do not copy |
+| F2 | 2026-12-22 | DMS session (founder) | Feature, verbatim: "make cortex crew like an interative grok bot so we cna sell as a bundle", "help user contorl laptop", "integrate with pointer", "scrap datas, collect, ontolgoise follow the guide" | AMEND-F2 below | accepted by the founder, 2026-12-22 |
+| F3 | 2026-12-22 | DMS session (founder) | Feature, verbatim: "a pure new company in client lapotp, should be abel to scrap all tata accrross differnt paltform", "insights, actions, predicitoin", "stable crm app", "tracking, auditing what agent does and how money flows" | AMEND-F3 below | accepted by the founder, 2026-12-22 |
+
+---
+
+### AMEND-F2 - Crew, Pointer and DMS as one bundle - ACCEPTED - founder, 2026-12-22
+
+**What a customer gets.** One helper on their own computer. They ask in plain words. It
+gathers their sales, stock and invoice files, shows each step before it clicks, and puts the
+result on the DMS business page. The bundle is existing products. It has no new name.
+
+| Part | Job in the bundle | State on 2026-12-22 |
+|---|---|---|
+| Crew | Chat, teammates, memory, routines, approval cards | In `Cortex/CortexOS/crew`. The page is written for an operator, not a customer |
+| Pointer | See, click and type on the customer's Windows computer | Its 41 test files pass on Linux. No installer |
+| Cortex | Decides whether a step is allowed | Required. Pointer refuses without it |
+| DropConvert | Turns files into clean text | Exists |
+| DMS | What each column means, then the business page | Live on the founder's machine |
+
+**What sells.** Chat shells that work like Grok Bot are already free under permissive
+licences (OpenBot, OpenWork, Goose). The bundle is sold on the result: one business page
+from the customer's own files, with proof behind each figure.
+
+**Collect, in this order.** (1) A file or export the customer already has. (2) An official
+connection. (3) Pointer on a screen the customer is signed in to. (4) A public web page,
+only where the site's terms allow it. Never past a login, a paywall or a robot check, and
+never lists of private people.
+
+**Then name it.** DMS proposes what each table and column means. The customer accepts or
+corrects it. A correction is kept and used next time. That is how the guide improves.
+
+**Upstream choice.** Keep Pointer. If its own reading of Windows controls proves weak, test
+`vercel-labs/agent-desktop` (Apache-2.0) behind Pointer as an optional part. Cua Driver
+(MIT) is second: its optional vision parts are AGPL-3.0 and stay out. OpenBot is studied,
+not used: it gives each bot a separate sandbox computer and needs a paid licence for its
+memory service in production. Licences were read from the project pages, not yet from a
+pinned commit. No upstream code enters a repo from this amendment.
+
+**Order of work.**
+1. Crew reaches Pointer, with every step on the approval card. Draft PR in Cortex.
+2. One real run on a Windows laptop: open a file, export it, load it into a Space.
+3. A customer view of Crew: ask, see steps, approve, see the page. No operator words.
+4. One Windows installer, signed.
+5. A second computer that is not the founder's.
+
+**Not in this amendment.** Unattended control of a customer's computer, remote access from
+outside, payments, and sending messages for the customer.
+
+**Success.** WHEN a customer asks for their sales page on a clean Windows laptop, THE SYSTEM
+SHALL list each step before it acts, run none that was not approved, and show a page whose
+figures match a hand check of the same files.
+
+**Founder decisions.** (1) Accept, edit or reject. (2) NETIE.md calls Crew internal today.
+Selling it needs that line changed by a pull request. (3) Each customer brings their own
+model key or plan. The founder's personal plan is not used for customers.
+
+---
+
+### AMEND-F3 - One place to run a small company - ACCEPTED - founder, 2026-12-22
+
+**What a customer gets.** They type their company name, drop their files or paste a key from
+a service they use, and get: customers, deals and tasks in one place, live figures, a
+forecast with its past error, a themed deck or workbook, and a list of what each helper did.
+
+**Parts.** Gather (files, pages, services in; clean tables out), company record (customers,
+deals, tasks), activity and cost, outputs (deck, workbook, forecast, email draft). The one
+contract for them is `docs/COMPANY_APP.md` in the Cortex repo. DMS stays the only place that
+answers a question about a figure. Crew does not grow a second data engine.
+
+**Upstream choice.** Macro is AGPL-3.0: ideas only. OpenWorker (MIT) is the pattern for
+describing a service. Mem0 and Graphiti (Apache-2.0) and MemPalace (MIT) stay candidates for
+long memory, behind Crew's own memory interface, not adopted here. The rebuilt Grok Bot tree
+(`mybot`) states in its own PROVENANCE file that it carries no source licence, so nothing
+from it may enter a product.
+
+**Not in this amendment.** Sending email or messages without a yes, moving money, storing a
+customer's password, or reading a site against its rules.
+
+**Success.** WHEN a company nobody has seen before loads its files on a clean machine, THE
+SYSTEM SHALL answer ten questions whose answers were worked out by hand beforehand, show how
+many rows it kept and skipped and why, and record every helper action.
+
+**Founder decisions.** (1) Accept, edit or reject. (2) Which online services come first:
+HubSpot, Stripe, Shopify and Airtable are built because they need only a key.
