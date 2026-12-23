@@ -101,7 +101,7 @@ JEPA, gen-cFSM, "world models that predict consequences" - these are research na
 
 ### DMS / Spaces - plane 4 - the first thing that gets sold
 
-**Is:** ChatGPT for a company's spreadsheets and databases, every answer attributable, every Space an access-scoped sandbox.
+**Is:** the place a company's databases and spreadsheets are connected, asked and acted on, every answer attributable, every Space an access-scoped sandbox.
 
 **Is not:** the engine, Palantir, or a general app builder.
 

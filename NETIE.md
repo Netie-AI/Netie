@@ -4,7 +4,8 @@
 what is written here. If a repo doc contradicts this file, this file wins and the repo
 doc is wrong.
 
-Version 1.1 - 2026-10-05 (adds the adoption lane, DR-0002, proposed). Version 1.0 - 2026-08-01.
+Version 1.2 - 2026-12-23 (what a customer buys; DMS connects and runs, not only answers. Founder,
+2026-12-23: an ask-only framing reads as a data finder and does not sell). Version 1.1 - 2026-10-05 (adds the adoption lane, DR-0002, proposed). Version 1.0 - 2026-08-01.
 Amend by pull request with a stated reason, never in passing.
 
 ---
@@ -14,6 +15,14 @@ Amend by pull request with a stated reason, never in passing.
 > Netie builds the layer that makes AI **accountable enough to run a business on**:
 > every answer carries its evidence, every write goes through a gate, and the system
 > refuses rather than guesses.
+
+What a customer buys, in their words:
+
+> Netie connects the systems a company already has, lets staff ask and act across them
+> through AI, and replaces the spreadsheets people keep by hand.
+
+Connect, ask, run. The first line is why it can be trusted. This one is why it gets bought.
+If a filter or a pivot table on one file could do it, it is not the pitch.
 
 We are not competing on intelligence. Intelligence is bought. We compete on **whether
 you can put the output in front of an auditor.**
@@ -101,11 +110,21 @@ spent competing with free software; every hour spent on 1-4 is an hour on the mo
 
 ### DMS / Spaces - the first product (plane 4)
 
-**Is:** ChatGPT for a company's spreadsheets and databases, where every answer is
-attributable and every Space is an access-scoped sandbox over selected sources.
+**Is:** the place a company's databases and spreadsheets are connected, asked and acted on.
+Every answer is attributable and every Space is an access-scoped sandbox over selected
+sources.
 
-**Is not:** the engine. It is the proof that the engine works, and the first thing that
-gets sold.
+- **Connect.** Excel, CSV, SQL Server, MySQL, PostgreSQL and SQLite. Salesforce, Oracle,
+  GaussDB, Azure and Amazon S3 are built, each off by default.
+- **Ask.** One question across those sources, with the rows and the SQL behind the answer.
+- **Run.** Apps and governed actions that replace a hand-kept sheet. Built, off by default.
+
+It reads the customer's systems and does not write to them. The one exception is Salesforce
+create and update, with a person's approval, off by default. Source: `Netie-AI/dms` read on
+2026-12-23, not tested live. Any other connector is custom work until it exists in that repo.
+
+**Is not:** the engine, a data finder, or a one-off report service. It is the proof that the
+engine works, and the first thing that gets sold.
 
 ### Pointer - computer control (plane 4)
 

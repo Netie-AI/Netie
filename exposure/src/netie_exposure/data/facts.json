@@ -170,7 +170,7 @@
     {
       "id": "dms",
       "name": "DMS / Spaces",
-      "blurb": "ChatGPT for a company's spreadsheets and databases: every answer carries its rows. The engine is Cortex. Do not claim the Space ACL holds until that gate is wired.",
+      "blurb": "Connects a company's databases and spreadsheets and answers across them: every answer carries its rows. The engine is Cortex. Do not claim the Space ACL holds until that gate is wired.",
       "url": "https://netie.ai/suite/",
       "github": null,
       "kind": "company",
