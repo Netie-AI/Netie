@@ -77,8 +77,16 @@ def test_draft_carries_identity_and_opt_out(conn):
 
 def test_draft_refuses_denied_claims(conn):
     pid = _prospect(conn)
-    with pytest.raises(ValueError, match="denied claims"):
-        ob.draft_touch(conn, pid, step=1, opener="We are ex-Huawei engineers and saw your new plant.", sender=SENDER)
+    import netie_exposure.claims as claims
+
+    monkey = {claims.name_hash("acmeplanet")}
+    real = claims._hashed_names
+    claims._hashed_names = lambda: frozenset(monkey)
+    try:
+        with pytest.raises(ValueError, match="private-name:"):
+            ob.draft_touch(conn, pid, step=1, opener="We are engineers from AcmePlanet and saw your new plant.", sender=SENDER)
+    finally:
+        claims._hashed_names = real
     with pytest.raises(ValueError, match="denied claims"):
         ob.draft_touch(conn, pid, step=1, opener="We are ISO 27001 certified and saw your new plant.", sender=SENDER)
 
@@ -292,3 +300,19 @@ def test_cli_round_trip_stays_dry(tmp_path, capsys, monkeypatch):
     assert "dry run" in captured.err
     assert main(base + ["report"]) == 0
     assert json.loads(capsys.readouterr().out)["touches"] == {"approved": 1}
+
+
+def test_private_name_list_is_hashes_only_and_shipped():
+    import json
+    import re
+
+    import netie_exposure.claims as claims
+
+    payload = json.loads(claims._HASHED.read_text(encoding="utf-8"))
+    assert payload["sha256"] and all(re.fullmatch(r"[0-9a-f]{64}", h) for h in payload["sha256"])
+    # A hit is reported by hash prefix only, and no negation wording lets it through.
+    word_hash = payload["sha256"][0]
+    claims_hits = [h for h in claims.find_private_names("plain text with no names") if h]
+    assert claims_hits == []
+    assert claims.find_private_names("") == []
+    assert f"private-name:{word_hash[:8]}" not in claims.find_denied("nothing to see")

@@ -81,7 +81,7 @@ Until then this is an open question, and the review updates `STATUS.md` only.
 
 ## Summary
 
-| Process | Huawei public analogue | Netie minimum version |
+| Process | Public analogue | Netie minimum version |
 |---|---|---|
 | Market to lead | MTL, which feeds LTC | Exposure pack: approved posts and capped, approved outreach |
 | Lead to cash | LTC: leads, opportunities, contract execution | Four gates on a fixed-fee phase with one purchase order |

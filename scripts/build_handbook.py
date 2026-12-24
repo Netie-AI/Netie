@@ -27,7 +27,6 @@ DATED_NAME = re.compile(r"\d{4}-\d{2}-\d{2}")
 # deployment guide needs (for example "inference server"), so the handbook uses only these.
 # test_handbook.py asserts every phrase here is still in the Exposure list.
 HANDBOOK_DENY = (
-    "ex-huawei", "ex huawei", "former huawei",
     "iso 27001 certified", "iso 42001 certified", "soc 2 certified",
     "our clients include", "trusted by", "guaranteed roi",
     "techcorp", "zero wrong", "zero errors",
@@ -97,7 +96,7 @@ def _denied(text: str) -> list[str]:
         from netie_exposure.claims import find_denied
     finally:
         sys.path.pop(0)
-    return [p for p in find_denied(text) if p in HANDBOOK_DENY]
+    return [p for p in find_denied(text) if p in HANDBOOK_DENY or p.startswith("private-name:")]
 
 
 def validate_page(path: Path) -> list[str]:

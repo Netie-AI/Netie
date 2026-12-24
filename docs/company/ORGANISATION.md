@@ -3,7 +3,7 @@
 Owner: founder
 Status: draft
 
-This page says how a four-person company with AI agents is organised: which hats exist, what each hat owns, and who decides what. It is modelled on Huawei's publicly documented management system and scaled down to four people (snapshot A). It was written before the first customer, so correct it after the first real engagement.
+This page says how a four-person company with AI agents is organised: which hats exist, what each hat owns, and who decides what. It is modelled on the publicly documented management processes of large technology companies (IPD, LTC, ITR) and scaled down to four people (snapshot A). It was written before the first customer, so correct it after the first real engagement.
 
 ## The idea in five lines
 

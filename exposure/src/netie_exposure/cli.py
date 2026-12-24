@@ -286,6 +286,13 @@ def cmd_outbound(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_hash_name(args: argparse.Namespace) -> int:
+    from netie_exposure.claims import name_hash
+
+    print(name_hash(args.word))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="netie-exposure",
@@ -354,6 +361,9 @@ def build_parser() -> argparse.ArgumentParser:
     x = sub.add_parser("refuse", help="show the refusal for a disallowed tactic")
     x.add_argument("scenario")
     x.set_defaults(func=cmd_refuse_demo)
+    hn = sub.add_parser("hash-name", help="print the sha256 to add a private name to claims_deny_hashed.json")
+    hn.add_argument("word")
+    hn.set_defaults(func=cmd_hash_name)
     o = sub.add_parser("outbound", help="prospects -> drafts -> approve -> send (sending off by default)")
     o.add_argument("--db", default=None, help="SQLite path (default: $EXPOSURE_OUTBOUND_DB or ~/.netie/outbound.db)")
     osub = o.add_subparsers(dest="action", required=True)

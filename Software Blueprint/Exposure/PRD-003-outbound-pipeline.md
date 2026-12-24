@@ -78,9 +78,10 @@ Malaysian law is consent-first for direct marketing with no confirmed business-c
 carve-out. The pack therefore refuses a cold contact in Malaysia or Indonesia unless a
 basis is recorded on the row. A lawyer's answer decides whether that rule relaxes.
 
-**Q: Is the claims denylist right about employer names?**
-It blocks "ex-Huawei" style credentials because that is false while still employed and
-needs permission after. If that changes, the founder edits `claims_deny.json`.
+**Q: How does the pack keep an employer's name out of drafts?**
+Names that must never appear are stored as hashes in `claims_deny_hashed.json`, so this
+public repo does not spell them out. Any draft containing one is refused, with no negation
+exception. Add a name with `python -m netie_exposure hash-name WORD`.
 
 **Q: Do we have the registrations a tender needs?**
 Not verified. `eligible` is one of the six answers, and a no there is always a no-bid.

@@ -38,7 +38,16 @@ class HandbookGate(unittest.TestCase):
         self.assertTrue(any("title" in p for p in self._problems("C.md", "Owner: x\nStatus: draft\n")))
         self.assertTrue(any("dated" in p for p in self._problems("PLAN-2026-12-10.md", GOOD)))
         self.assertTrue(any("denied claim" in p for p in self._problems("D.md", GOOD + "We are ISO 27001 certified.\n")))
-        self.assertTrue(any("denied claim" in p for p in self._problems("E.md", GOOD + "Built by ex-Huawei engineers.\n")))
+        sys.path.insert(0, str(hb.ROOT / "exposure" / "src"))
+        import netie_exposure.claims as claims
+
+        real = claims._hashed_names
+        claims._hashed_names = lambda: frozenset({claims.name_hash("acmeplanet")})
+        try:
+            self.assertTrue(any("private-name:" in p for p in self._problems("E.md", GOOD + "Run by AcmePlanet people.\n")))
+            self.assertTrue(any("private-name:" in p for p in self._problems("E2.md", GOOD + "Not from AcmePlanet.\n")))
+        finally:
+            claims._hashed_names = real
         self.assertEqual(self._problems("F.md", GOOD + "We are not ISO 27001 certified.\n"), [])
         bad_sim = GOOD + "## Penang factory deal\n"
         self.assertTrue(any("SIMULATION" in p for p in self._problems("SIMULATIONS.md", bad_sim)))

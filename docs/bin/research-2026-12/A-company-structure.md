@@ -1,18 +1,19 @@
-# A. Company structure for Netie, modelled on Huawei (public sources only)
+# A. Company structure for Netie (public sources only)
 
-10 Dec 2026. Public sources only. The woshipm.com sources are practitioner articles, not official Huawei material.
+10 Dec 2026. Public sources only. The woshipm.com sources are practitioner articles.
+Redacted on 24 Dec 2026: the founder's rule is that Netie's public material never names a
+particular company as the model. Facts about one company's history, and sources whose
+title or address names it, were removed. The process descriptions below are generic.
 
 ## Verified facts
 
-Huawei management system
-- Huawei hired IBM in early 1999 to introduce IPD after Ren Zhengfei's late-1997 IBM visit. Rollout went in three phases: rigid 1999-2004, optimization 2004-2007, solidification 2007-2010. https://www.elsevier.es/en-revista-journal-innovation-knowledge-376-articulo-new-product-development-paradigm-from-S2444569X24000222
-- IPD as described there has six stages (concept, plan, develop, validate, launch, lifecycle) and four decision checkpoints (DCP): concept, plan, availability, end of life. Technical reviews (TR) sit inside concept, plan and develop. Product teams (PDT) execute. A portfolio team (IPMT) and an investment board (IRB) decide. https://www.elsevier.es/en-revista-journal-innovation-knowledge-376-articulo-new-product-development-paradigm-from-S2444569X24000222
+Management processes used by large technology companies
+- IPD (integrated product development, from IBM and PRTM) has six stages (concept, plan, develop, validate, launch, lifecycle) and four decision checkpoints (DCP): concept, plan, availability, end of life. Technical reviews (TR) sit inside concept, plan and develop. Product teams (PDT) execute. A portfolio team (IPMT) and an investment board (IRB) decide. https://www.elsevier.es/en-revista-journal-innovation-knowledge-376-articulo-new-product-development-paradigm-from-S2444569X24000222
 - IBM IPD gates: approve, redirect or cancel; a stop is not a failure. The cross-functional IPMT charters the PDT. https://www.pmi.org/learning/library/institutionalizing-project-management-development-community-4802
-- Zhang and Murmann (Cambridge UP, 2020): IPD = cross-functional teams plus standard processes and templates; most other IBM IPD clients failed to implement it. https://www.cambridge.org/core/books/abs/management-transformation-of-huawei/transforming-product-development-at-huawei/D238619B2C0D06AA3547D9D83EA60774
-- LTC runs Manage Leads, then Manage Opportunities, then Manage Contract Execution. AR (account) leads early, SR (solution) leads bidding, FR (fulfilment) leads delivery while AR collects cash. A contract handover meeting moves command to delivery; a sponsor settles triangle conflicts. MTL feeds LTC. https://www.woshipm.com/?p=5695738
-- Springer chapter on Huawei finance: a billing "iron triangle" (collection, contract, delivery managers) shares joint liability for billing; finance must take part in DSTE and IPD. https://rd.springer.com/chapter/10.1007/978-981-13-7507-1_8
-- ITR: intake (log, dispatch by SLA/warranty) -> handling (grade, owner, line 1/2/3 escalation, KB) -> closure (customer callback) -> verification (root cause, prevention). Upsell goes to LTC, product issues to IPD. Metrics: on-time SLA closure, satisfaction. https://www.woshipm.com/?p=5685005
-- DSTE has four stages: strategy design, deployment, execution and monitoring, evaluation. Uses a 3-5 year SP plus annual BP. BLM (IBM, about 2004) was adopted by Huawei in 2009, paired with BEM for execution. https://www.woshipm.com/zhichang/5779616.html
+- LTC (lead to cash) runs Manage Leads, then Manage Opportunities, then Manage Contract Execution. AR (account) leads early, SR (solution) leads bidding, FR (fulfilment) leads delivery while AR collects cash. A contract handover meeting moves command to delivery; a sponsor settles triangle conflicts. MTL (market to lead) feeds LTC. https://www.woshipm.com/?p=5695738
+- A book chapter on corporate finance in a large technology company describes a billing "iron triangle" (collection, contract, delivery managers) that shares joint liability for billing; finance takes part in strategy and product development. https://rd.springer.com/chapter/10.1007/978-981-13-7507-1_8
+- ITR (issue to resolution): intake (log, dispatch by SLA/warranty) -> handling (grade, owner, line 1/2/3 escalation, KB) -> closure (customer callback) -> verification (root cause, prevention). Upsell goes to LTC, product issues to IPD. Metrics: on-time SLA closure, satisfaction. https://www.woshipm.com/?p=5685005
+- DSTE (develop strategy to execute) has four stages: strategy design, deployment, execution and monitoring, evaluation. Uses a 3-5 year SP plus annual BP, with IBM's BLM for strategy and BEM for execution. https://www.woshipm.com/zhichang/5779616.html
 
 Small-firm documentation and delivery
 - GitLab handbook top level: company, engineering/product, security, customer success/support/professional services, sales/marketing, finance/people/legal, IT. https://handbook.gitlab.com/handbook/
@@ -31,7 +32,7 @@ Not verified: Axelos ITIL 4 SLM page returned no body text. Accenture/BCG/McKins
 
 ## Assumptions and judgement calls (not from sources)
 
-1. Huawei-to-Netie mapping. MTL = content and outreach. LTC = your one-PO, phase-fee sale. IPD = your open-source products. ITR = managed operation. DSTE = a yearly plan with a mid-year review.
+1. Process-to-Netie mapping. MTL = content and outreach. LTC = your one-PO, phase-fee sale. IPD = your open-source products. ITR = managed operation. DSTE = a yearly plan with a mid-year review.
 2. Minimum versions:
    - IPD: two gates per product release. A concept gate covers the problem and the buyer. An availability gate covers evals passed, docs and a security note. One TR before availability.
    - LTC: four gates. Qualify the lead (500+ staff, budget owner, named problem). Bid/no-bid. Contract handover. Phase acceptance before invoice.
@@ -45,7 +46,7 @@ Not verified: Axelos ITIL 4 SLM page returned no body text. Accenture/BCG/McKins
 
 Hats (4 humans + agents)
 
-| Hat | Huawei analogue | Agent help |
+| Hat | Process analogue | Agent help |
 |---|---|---|
 | Account lead | AR | lead research, CRM hygiene |
 | Solution lead | SR | proposal and architecture drafts |
@@ -117,7 +118,7 @@ Full URLs are given inline at the end of each verified fact.
 1. Wang et al. 2024, J. Innovation & Knowledge
 2. PMI, IBM IPD
 3. Zhang and Murmann, Cambridge UP 2020
-4. Springer chapter on Huawei finance
+4. Springer chapter on corporate finance (billing iron triangle)
 5. woshipm LTC
 6. woshipm ITR
 7. woshipm DSTE
