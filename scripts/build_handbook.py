@@ -63,7 +63,7 @@ SECTIONS: list[tuple[str, list[str]]] = [
     ("Products (PRDs)", ["Software Blueprint/*/PRD-*.md"]),
     ("Architecture (TAS)", ["TAS/*.md"]),
     ("Decisions", ["docs/decisions/DR-*.md"]),
-    ("Operating rules", ["Internal/Rules/*.md", "Internal/Workflow/*.md", "Internal/Agents/*.md"]),
+    ("Operating rules", ["Internal/Rules/*.md", "Internal/Workflow/*.md"]),
     ("Ecosystem", ["ecosystem/ECOSYSTEM.md", "ecosystem/ESTATE-ONTOLOGY.md", "exposure/README.md", "exposure/AGENTS.md"]),
     ("Research snapshots (archive)", ["docs/bin/research-*/*.md"]),
 ]
@@ -220,7 +220,36 @@ def assemble(out: Path = OUT) -> dict[str, object]:
     return {"pages": count, "sections": len(nav) - 1, "out": str(out)}
 
 
+PUBLIC_EMAIL_DOMAINS = ("netie.ai", "example.com", "example.org", "example.net", ".example", ".test", ".invalid")
+_EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+)")
+
+
+def public_leaks(paths: list[Path] | None = None) -> list[str]:
+    """Every page the public site would show, checked for a personal email or a private name.
+
+    The site is public, so an address that is not the company's own (contact@netie.ai) is a
+    leak, and so is any word on the hashed private-name list.
+    """
+    if paths is None:
+        paths = [f for _, files in sources() for f in files]
+    out: list[str] = []
+    for path in paths:
+        text = path.read_text(encoding="utf-8")
+        rel = path.relative_to(ROOT) if path.is_relative_to(ROOT) else path
+        for m in _EMAIL.finditer(text):
+            if not m.group(1).lower().endswith(PUBLIC_EMAIL_DOMAINS):
+                out.append(f"{rel}: personal email address")
+                break
+        if any(h.startswith("private-name:") for h in _denied(text)):
+            out.append(f"{rel}: private name")
+    return out
+
+
 def build(out: Path = OUT) -> int:
+    leaks = public_leaks()
+    if leaks:
+        print("FAIL: not public-safe\n" + "\n".join(leaks))
+        return 1
     info = assemble(out)
     proc = subprocess.run(
         [sys.executable, "-m", "mkdocs", "build", "--clean", "-f", str(out / "mkdocs.yml")],

@@ -103,6 +103,20 @@ class HandbookGate(unittest.TestCase):
             self.assertTrue((docs / "NETIE.md").is_file())
             self.assertGreaterEqual(int(info["pages"]), 30)
 
+    def test_public_site_refuses_personal_email(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            bad = Path(tmp) / "bad.md"
+            bad.write_text("# X\n\nWrite to someone.private@gmail.com today.\n", encoding="utf-8")
+            good = Path(tmp) / "good.md"
+            good.write_text("# Y\n\ncontact@netie.ai or ops@acme.example\n", encoding="utf-8")
+            self.assertEqual(len(hb.public_leaks([bad])), 1)
+            self.assertEqual(hb.public_leaks([good]), [])
+
+    def test_every_public_page_is_clean_today(self) -> None:
+        self.assertEqual(hb.public_leaks(), [])
+        listed = [str(f.relative_to(hb.ROOT)) for _, files in hb.sources() for f in files]
+        self.assertFalse(any(x.startswith("Internal/Agents/") for x in listed))
+
 
 if __name__ == "__main__":
     unittest.main()
