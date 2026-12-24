@@ -635,6 +635,7 @@ the right epic instead of becoming a duplicate.
 | F-TBD-18 | 2026-10-22 | DMS session (founder) | Direction, verbatim: "Refer back to goal, scale and build towards agi . Dms and cortex build parallely" | Not a new epic: the founder re-affirms the goal (a fully working, accurate, AI-driven DMS, WRONG=0 with named abstains) and asks for the DMS and Cortex lanes to be built in parallel. State read 2026-10-22: DMS `main` at `ee5a8f9` (14 PRs merged since F-TBD-17: VALUE-INDEX-01 #450, SQL-VOTE #463, reconfirm #464, VQ-RAG-01 #468, LIVE-HARNESS-01 #469); #316 and #459 (F-TBD-17 items (a)(b)) merged; #461 measure lane in conflict with `main`, being re-merged. Cortex `main` at `ccb1ee7`: PLAN-SQL-VOTE-01 measured on BIRD Mini-Dev held-out n=348 at 175 correct / 47 wrong, so WRONG is 47, not 0. DMS hard rule 15 (recorded 2026-10-20 as founder direction) now reads: AI-first text-to-SQL, escalation ladder (plan, self-correct, stronger tier, reconfirm), direct abstain only for ungranted tables and destructive SQL, no word rules; rule 16 keeps the structural abstains `unverified_join` and `no_declared_measure`. Routed as the next parallel build, BUILD_NOW under EPIC-019 #38 and Cortex's plan-SQL chain: STATED-VALUE-02, the dropped-filter detection (#459, #462, data-backed and structural, not a word rule) stops being a terminal abstain and becomes (DMS) a typed error fed to the self-correct rung, then the stronger tier, then a reconfirm with the closest answerable question, never a bare abstain; and (Cortex) the stated values DMS already knows (the Space value index #450) travel with the ask so the SQL writer is told which filters are mandatory and the vote refuses a reading that drops one. Measured the way PLAN-SQL-VOTE-01 was (held-out n=348, wrong and correct both printed, rule-of-three bound). Then (c) connectors #378 and (d) live BI #385 as recorded in F-TBD-17 | BUILD_NOW for STATED-VALUE-02 on both repos. NEEDS-YOU on one question the two founder directions leave open: rule 15 says direct abstain is only for ungranted tables and destructive SQL, while DR-0006, rule 16 and the measure lane (#461) abstain by name (`no_declared_measure`, `unverified_join`, `no_path`, `unmatched_filter_value`, the confirmed lane's default deny). Proposed reading, applied until overruled: a structural, data-backed refusal stays a named abstain only after the ladder is exhausted, and the ladder's last rung is always a reconfirm, so the customer never sees a bare abstain for a question the data can answer. If instead the named abstains are to be retired, that is a PRD amendment to section 4. Provisional id F-TBD-18; no id reused |
 | F-TBD-19 | 2026-11-20 | Netie constitution session, founder | The Netie ACL guard in `dms-netie-acl.patch` covers only the main live-ask path (one `Executor` call site); newer answer paths are not guarded (reported, not checked here), and the patch's own code fails dms's lint. Founder ask: "Continue check scale improve build in more sessions scale buuild all in workflows and multiple sessions" | EPIC-003 Space boundary holds (Netie-AI/dms#6; open or closed not checked, 403; F55 says OPEN, the EPIC-015 row says ACL closed). If it is closed, reopen it and record a decomposition failure | Founder ruling on scope: "No, scale all five products". Started: one cloud ticket run on its own branch stacked on Netie PR #59. The answer paths to guard are written down first; then lint fix plus guard coverage on every answer path that returns rows; no dms test changed. Accepted only when the parent re-runs it on a fresh checkout and dms's own suite and lint pass. Provisional id; no id reused |
 | F-TBD-20 | 2026-11-20 | Netie constitution session, founder (direct multiple-choice question from the parent session) | On F-TBD-10 as it applies to the sibling patch lanes. Question: "Does that focus still hold?" Answer: "No, scale all five products" | F-TBD-10, the patch-lane part only | Ruling recorded in Netie `docs/decisions/DR-PROPOSED-parked-patches-yield-to-sibling-tests.md`. F-TBD-18 (2026-10-22) had already re-affirmed building DMS and Cortex in parallel; this extends that to OpenVault, constructor and Control for the patch lanes only. The other F-TBD-10 decisions (s3 additions, NETIE.md s3/s4, the OpenVault default, EPIC-005a/b, Cursor as a model) stay NEEDS-YOU. Started: five cloud ticket runs (Cortex, OpenVault, constructor, Control, dms), each on its own branch stacked on Netie PR #59. A child edits only its own lane (patch files, its README section, its gate method and stack entry, one finding); `STATUS.md`, `INDEX.md`, the decision record and the ledgers stay with the parent. Provisional id; no id reused |
+| F-TBD-121 | 2026-12-21 | DMS session (founder) | Feature, verbatim: "a centralised erp crm and like a overview dashboard every analystics", "business insight driven with ai ontology solve real world problems", "not like generate app from scratch but a template to use and improve and fit to customer connections". Also: live AI, phone and laptop, compared with the AWS Context and Databricks Unity Ontology demos | none before this row - see AMEND-F-TBD-121 in section 9. Related: F56 (app authoring DECLINED), F54 (writeback, STOP), F-TBD-11 (insights driven by the ontology), EPIC-022 (gated) | FOUNDER ASKED FOR IT DIRECTLY, built behind flags on dms branch `claude/dms-context-business-view`, both default off. How the agent read it so it stays inside F54 and F56: one fixed template of 11 read-only figures over a Space's own granted tables, not app authoring and not writeback. The same branch fixes two accuracy defects on the plain answer path: a value spelled several ways was counted once, and a total over no rows was answered as zero. Id is provisional; F-TBD-19 to F-TBD-120 are used on open PR #67 or left free |
 
 Rows `F-TBD-n` carry provisional ids. The authoritative ledger (F1 to at least F83, cited in
 `Netie-AI/dms` code and issues) is on the founder laptop and not yet pushed; dms#257 and
@@ -755,3 +756,38 @@ Acceptance, per epic, on the envelope from `POST /v1/chat/ask` or the Studio vie
 
 **Founder decisions.** (1) Accept, edit or reject. (2) Direction of frames, (a) or (b).
 (3) Whether the planner goes to a NETIE.md amendment.
+
+### AMEND-F-TBD-121 - Business view and context view - ACCEPTED - founder, 2026-12-22
+
+**What a customer sees.** Connect the sales, stock and invoice tables once. One page then
+shows sales, profit, money owed, who to chase, who went quiet, open deals, low stock and
+late suppliers. A second page asks the same model the same question twice, once without
+the company's definitions and once with them, and shows what made the difference.
+
+**How it works.** The template names what each figure must mean. The answer path writes the
+query for that Space once, runs it, and keeps it. Later page loads run the kept query and
+use no model. A figure whose table is missing says which table to connect.
+
+**The loop (founder, 2026-12-21, from Coframe).** Coframe decides what to change on a
+website, tries it, measures it and learns. The same loop here: the page says what to do
+first, the owner takes it up, and the figure it rests on is kept as it stood that day. Later
+visits show that figure then and now, and the next advice is told what was tried. The page
+never says a step caused a change, because there is no comparison group. Showing different
+website versions to different visitors is not in this amendment: a fair test needs far more
+visitors than a new site has, and that is a different product.
+
+**Limits carried unchanged.** Read only over the customer's data. The page keeps only its own
+queries, advice and steps taken up. The Space's grants are checked again on every read.
+No app authoring (F56). No writeback (F54). A written insight that states a number not
+found in the rows is dropped.
+
+**Success assertion (proposed).** WHEN a steward opens the business view on a Space with
+sales, invoice and stock tables THE SYSTEM SHALL show each template figure with the query
+behind it, or name the table that is missing, and SHALL NOT show a figure whose query reads
+a table the caller is not granted.
+
+**Out of scope.** Entering or changing records, so this is not a replacement ERP or CRM.
+Custom dashboards. Alerts and scheduled reports. Accounting package connectors.
+
+**Founder decisions.** (1) Accept, edit or reject by merging or closing. (2) Whether the
+flags go on by default. (3) Whether record entry (F54) is ever opened.

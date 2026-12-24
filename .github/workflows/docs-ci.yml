@@ -23,6 +23,20 @@ jobs:
         with:
           node-version: "22"
 
+      # Netie-KB is private. With no NETIE_KB_TOKEN secret the gate still runs and
+      # still fails on the KB clone. This step never skips or passes a check.
+      - name: Netie-KB read access
+        env:
+          NETIE_KB_TOKEN: ${{ secrets.NETIE_KB_TOKEN }}
+        run: |
+          if [ -z "$NETIE_KB_TOKEN" ]; then
+            echo "::warning::Netie-KB not checked: no NETIE_KB_TOKEN secret. The gate fails on that clone."
+          else
+            git config --global \
+              url."https://x-access-token:${NETIE_KB_TOKEN}@github.com/Netie-AI/Netie-KB".insteadOf \
+              https://github.com/Netie-AI/Netie-KB
+          fi
+
       - name: Governed docs gate
         run: |
           python3 -m compileall -q scripts netie
