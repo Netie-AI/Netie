@@ -82,12 +82,13 @@ Do not `git clone` OpenWork or Grok Bot into the tree.
 | # | Date | Raised in | Feedback | Routed to | Outcome |
 |---|------|-----------|----------|-----------|---------|
 | F1 | 2026-08-27 | founder dump | copy OpenWork+DeepAgents+Grok Bot 10x | out of scope / this PRD | distill, do not copy |
-| F2 | 2026-12-22 | DMS session (founder) | Feature, verbatim: "make cortex crew like an interative grok bot so we cna sell as a bundle", "help user contorl laptop", "integrate with pointer", "scrap datas, collect, ontolgoise follow the guide" | AMEND-F2 below | accepted by the founder, 2026-12-22 |
+| F2 | 2026-11-20 | Netie constitution session, founder | With `control-netie-board.patch` applied, the netie-control board turns the whole board into `Reading.unreachable` when the projection is over 12000 characters (about 48 open issues; that count was not re-measured here). It refuses to show the board instead of showing a shortened one with a visible label | Netie `docs/patches/` Control lane. No Control PRD exists; Control is the Crew board view. This PRD is not sliced, so this is a PRD amendment | Founder ruling: "Check carefully if they will cause any issues soovle". Parent reading: solve it, after checking carefully that the fix causes no new problem. The founder's scale ruling ("No, scale all five products", DMS ledger) overrides this PRD's s3 line "Starting before PRD-001 Space boundary holds" for this lane only; s3 itself is not amended. Started: one cloud ticket run on its own branch stacked on Netie PR #59. Accepted only when the parent re-runs it on a fresh checkout |
 | F3 | 2026-12-22 | DMS session (founder) | Feature, verbatim: "a pure new company in client lapotp, should be abel to scrap all tata accrross differnt paltform", "insights, actions, predicitoin", "stable crm app", "tracking, auditing what agent does and how money flows" | AMEND-F3 below | accepted by the founder, 2026-12-22 |
+| F4 | 2026-12-22 | DMS session (founder) | Feature, verbatim: "make cortex crew like an interative grok bot so we cna sell as a bundle", "help user contorl laptop", "integrate with pointer", "scrap datas, collect, ontolgoise follow the guide" | AMEND-F4 below (this row was F2 until 2026-12-24; renumbered, a second F2 existed) | accepted by the founder, 2026-12-22 |
 
 ---
 
-### AMEND-F2 - Crew, Pointer and DMS as one bundle - ACCEPTED - founder, 2026-12-22
+### AMEND-F4 (was AMEND-F2) - Crew, Pointer and DMS as one bundle - ACCEPTED - founder, 2026-12-22
 
 **What a customer gets.** One helper on their own computer. They ask in plain words. It
 gathers their sales, stock and invoice files, shows each step before it clicks, and puts the
