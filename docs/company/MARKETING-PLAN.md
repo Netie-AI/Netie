@@ -7,11 +7,18 @@ This page says how a four-person firm gets noticed by large companies in Malaysi
 
 ## 1. Positioning
 
-The thesis in `NETIE.md` is accountable AI. In buyer language:
+Netie connects the systems a company already has, lets staff ask and act across them
+through AI, and replaces the Excel files people keep by hand. Lead with connect and run;
+asking alone sounds like a chatbot.
 
-1. Every answer shows where it came from.
-2. Nothing goes out until a named person approves it.
-3. When it does not know, it says so instead of guessing.
+1. **Connect.** Databases and Excel files in one place.
+2. **Ask.** A question that crosses systems, answered with the rows behind it.
+3. **Run.** The shared Excel becomes a small app on one database, with a history of changes.
+
+Never pitch Netie as a data finder, a one-page report or anything Ctrl+F on one file could
+do. The accountable-AI thesis in `NETIE.md` is the reason buyers can trust it: every
+answer shows its source, nothing goes out without a named approval, and it refuses rather
+than guesses.
 
 ## 2. What we will not do
 

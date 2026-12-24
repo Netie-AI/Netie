@@ -1,28 +1,28 @@
 {
-  "note": "Three short touches per segment. {opener} is written per prospect by a person or agent and must cite something public about THEM. No customer names, no invented numbers. Edit freely; every draft still passes the claims gate.",
+  "note": "Short touches per segment, written to the cold-pitch rules: connect the systems they already have, ask across them, turn the shared Excel into a small app. Never a data finder or a free report. {opener} is one sentence about THIS firm from its own public page. Under 120 words before the footer. No invented customers, results or connectors. Every draft still passes the claims gate.",
   "segments": {
     "operations": [
       {
-        "subject": "{company}: the weekly work nobody wants",
-        "body": "Hi {first_name},\n\n{opener}\n\nWe are a small team that finds the work people repeat every week (minutes, follow-ups, report packs), writes it down as steps, and builds AI assistants that do the first draft. A person approves anything that goes out, and every run is logged.\n\nWe start with a 2 to 3 week field assessment at a fixed fee. You get a ranked list of tasks with the hours each one costs today.\n\nWould a 20 minute call next week be useful?"
+        "subject": "The person between your two systems",
+        "body": "Hi {first_name},\n\n{opener}\n\nSales probably sit in one system and stock in an Excel file, so a question like \"who is buying less this quarter, and what stock are we holding for them?\" takes someone half a day.\n\nWe connect the two. Your team asks in plain words and gets the answer with the rows behind it. The Excel file everyone edits can become one small app, with a history of who changed what.\n\nWe read your systems without changing them, and it can run on your own server. We are new, so you would deal with the engineer who builds it.\n\nWhat do you run on today: AutoCount, SQL Account, or mostly Excel?"
       },
       {
-        "subject": "Re: {company}: the weekly work nobody wants",
-        "body": "Hi {first_name},\n\n{opener}\n\nOne thing that may help you judge us quickly: our method page shows the five steps we follow and what you receive at the end of each. It is at https://netie.ai/services/\n\nIf this is not yours to look at, who in {company} owns it?"
+        "subject": "Re: The person between your two systems",
+        "body": "Hi {first_name},\n\n{opener}\n\nOne more line, then I will stop. We start with one department and up to five sources, and nothing in your systems is changed.\n\nIf it helps, I can show it on a made-up company in 20 minutes. Who at {company} looks after the stock or sales files?"
       },
       {
         "subject": "Closing the loop, {first_name}",
-        "body": "Hi {first_name},\n\n{opener}\n\nI will not keep writing. If the timing is wrong, a one-word reply (later / no) is enough and I will act on it.\n\nIf it is useful later, the briefing form is at https://netie.ai/#brief"
+        "body": "Hi {first_name},\n\n{opener}\n\nLast note from me. A one-word reply (later / no) is enough and I will act on it."
       }
     ],
     "finance": [
       {
-        "subject": "{company}: hours you can put a number on",
-        "body": "Hi {first_name},\n\n{opener}\n\nMost AI pilots never reach a number finance will accept. Our field assessment ends with one: for each repeat task, the hours it costs today and what it needs before an assistant can take the first draft. Fixed fee, 2 to 3 weeks, read-only access.\n\nA person approves every output, and each run keeps a record of the files used and who approved.\n\nIs a 20 minute call worth it?"
+        "subject": "Month-end numbers from three places",
+        "body": "Hi {first_name},\n\n{opener}\n\nMonth-end probably means pulling figures from the accounting system, a sales export and a few shared Excel files, then checking they agree.\n\nWe connect those sources in one place. You ask \"which customers are over 60 days and still ordering?\" and get the answer with the rows it came from. The schedule someone rebuilds every month can become one small app with a history.\n\nWe only read your systems, access is set per team, and personal data is masked.\n\nWhat do you run on today: AutoCount, SQL Account, or mostly Excel?"
       },
       {
-        "subject": "Re: {company}: hours you can put a number on",
-        "body": "Hi {first_name},\n\n{opener}\n\nThe commercial shape is simple: each phase is a fixed fee on one purchase order, quoted in writing after a briefing. Details: https://netie.ai/services/\n\nIf someone else owns this, I am happy to be redirected."
+        "subject": "Re: Month-end numbers from three places",
+        "body": "Hi {first_name},\n\n{opener}\n\nIf this is not yours to look at, who at {company} owns the month-end files? A 20-minute look on a made-up company is enough to judge it."
       },
       {
         "subject": "Closing the loop, {first_name}",
@@ -31,12 +31,12 @@
     ],
     "delivery": [
       {
-        "subject": "{company}: review packs and minutes, drafted",
-        "body": "Hi {first_name},\n\n{opener}\n\nDelivery teams lose hours to review-pack checks, meeting minutes and follow-ups. We build assistants that prepare those drafts inside the chat tool the team already uses. Nothing is sent until the delivery lead says yes.\n\nWe start by sitting with the team for 2 to 3 weeks and writing down what actually repeats.\n\nOpen to a 20 minute call?"
+        "subject": "The tracker three people keep updating",
+        "body": "Hi {first_name},\n\n{opener}\n\nProject status probably lives in a shared Excel tracker that three people update, while the real figures sit in the ERP or a database.\n\nWe connect them. The tracker becomes one small app on the same data, with a history of every change, and the team asks across projects in plain words, with the rows behind each answer.\n\nWe read your systems without changing them, starting with one team.\n\nWhat do you track projects in today: Excel, a database, or an ERP?"
       },
       {
-        "subject": "Re: {company}: review packs and minutes, drafted",
-        "body": "Hi {first_name},\n\n{opener}\n\nIf it helps, the method and what you receive per phase is here: https://netie.ai/services/\n\nWho else in {company} should see this?"
+        "subject": "Re: The tracker three people keep updating",
+        "body": "Hi {first_name},\n\n{opener}\n\nWho else at {company} keeps that tracker? I can show it on a made-up company in 20 minutes."
       },
       {
         "subject": "Closing the loop, {first_name}",
@@ -56,7 +56,7 @@
     "investor": [
       {
         "subject": "Netie: accountable AI for business, Malaysia",
-        "body": "Hi {first_name},\n\n{opener}\n\nNetie builds the layer that makes AI accountable enough to run a business on: every answer carries its evidence, every write goes through a gate, and the system refuses rather than guesses. The code is open at https://github.com/Netie-AI and we fund the work through a services line.\n\nWe are pre-revenue and not raising on a deadline. I would value 20 minutes of your view on the thesis. One-page summary on request."
+        "body": "Hi {first_name},\n\n{opener}\n\nNetie connects the systems a company already has, lets staff ask and act across them through AI, and replaces the Excel files people keep by hand. Every answer carries the rows it came from, and the system refuses rather than guesses. The code is open at https://github.com/Netie-AI and we fund the work through a services line.\n\nWe are pre-revenue and not raising on a deadline. I would value 20 minutes of your view on the thesis. One-page summary on request."
       },
       {
         "subject": "Re: Netie: accountable AI for business, Malaysia",

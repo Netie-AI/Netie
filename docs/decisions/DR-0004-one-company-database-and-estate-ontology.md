@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-10
 decision-makers: founder
 ---
@@ -176,3 +176,29 @@ deploy check executes.
 
 Not done: no database is deployed on the NAS. No backend is connected. No model has been
 called. Only the repo's own public documents have been classified, by path rules.
+
+## Amendment, 2026-12-24: accepted, and how the four stores divide the work
+
+The founder delegated the open decisions on 2026-12-24 ("build all, check all, decide
+best, scale, merge, improve"). Decided on the defaults this record proposed:
+
+1. Isolated install: answered by the founder on 2026-12-11. Running on the NAS since then.
+2. The 0.90 auto-apply line stays. Below it a label waits for a person.
+3. The next DMS step is EPIC-014 plus a deposit tool. No DMS code is touched by this record.
+4. `NETIE.md` gets its one-sentence change only through its own pull request, not here.
+
+Four stores, one role each. None is a second copy of another:
+
+| Store | Role | Where |
+|---|---|---|
+| This repo and the rendered handbook | Governed docs, reviewed by pull request | GitHub, `wiki.netie.ai` once Pages is on |
+| BookStack `netie-wiki` | Internal working wiki, drafts and notes | NAS, Tailscale only |
+| Paperless `netie-library` | The one intake for files: originals and OCR | NAS, Tailscale only |
+| Estate DB `netie-estate-db` | The structured record: objects, links, labels | NAS, `127.0.0.1:5433` |
+
+Paperless feeds the Estate DB through `scripts/estate_paperless.py`, which uses the same
+`ingest_document` and `decide_labels` contracts as every other backend. Only a person's
+tag (`facet:name`) becomes a label; nothing is guessed. Measured: 2 tests against a fake
+Paperless API (paging, duplicate bytes, empty file, tag outside the taxonomy, sensitivity
+raise, double load). Not measured: a run against the live library, which held 0 files on
+2026-12-24.

@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-10
 decision-makers: founder
 ---
@@ -102,3 +102,18 @@ the same pre-existing failure `STATUS.md` records. `wiki.netie.ai` does not reso
 
 Assumed: that a buyer will pay for services before any product is sellable. No customer has
 said so. PRD-003's success assertion is how that gets tested.
+
+## Amendment, 2026-12-24: accepted
+
+Accepted under the founder's delegation of 2026-12-24. Two changes since the proposal:
+
+1. Positioning follows `areas/netie-selling` as written in `MARKETING-PLAN.md` section 1:
+   Netie connects the systems a company already has, lets staff ask and act across them,
+   and replaces the Excel files people keep by hand. Outbound templates were rewritten to
+   match (`exposure/src/netie_exposure/data/sequences.json`).
+2. Names that must never appear in public material are kept as sha256 hashes in
+   `claims_deny_hashed.json` and matched per word by the claims gate and the handbook
+   build. The plain words are not in the repo. Proved able to fail: removing the check
+   fails one exposure test and one handbook test.
+
+`wiki.netie.ai` stays off until Pages and the DNS record are set by the repo admin.

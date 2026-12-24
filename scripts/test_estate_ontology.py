@@ -236,6 +236,62 @@ class Seed(unittest.TestCase):
         self.assertEqual(fresh.execute("PRAGMA foreign_key_check").fetchall(), [])
 
 
+class PaperlessBridge(unittest.TestCase):
+    """A fake Paperless API, same JSON shape as the real one (results, next, tags by id)."""
+
+    def fake(self, docs, tags, blobs):
+        import json
+
+        def fetch(path):
+            if path.startswith("/api/tags/"):
+                return json.dumps({"results": tags, "next": None}).encode()
+            if path.startswith("/api/documents/?"):
+                if "page=2" in path:
+                    return json.dumps({"results": docs[1:], "next": None}).encode()
+                return json.dumps({"results": docs[:1], "next": "http://x/api/documents/?page=2&page_size=100"}).encode()
+            doc_id = int(path.split("/")[3])
+            return blobs[doc_id]
+        return fetch
+
+    def test_files_every_document_with_person_tags_and_a_floor(self) -> None:
+        import estate_paperless as ep
+
+        tags = [{"id": 1, "name": "doc_type:contract"}, {"id": 2, "name": "urgent"},
+                {"id": 3, "name": "doc_type:not-in-list"}, {"id": 4, "name": "sensitivity:restricted"}]
+        docs = [{"id": 10, "title": "MSA", "tags": [1, 2], "mime_type": "application/pdf"},
+                {"id": 11, "title": "Untyped scan", "tags": [3]},
+                {"id": 12, "title": "Same bytes as MSA", "tags": [1]},
+                {"id": 13, "title": "Payroll", "tags": [1, 4]},
+                {"id": 14, "title": "Empty", "tags": []}]
+        blobs = {10: b"msa", 11: b"scan", 12: b"msa", 13: b"pay", 14: b""}
+        conn = ep.scratch("netie", "internal")
+        got = ep.collect(self.fake(docs, tags, blobs), conn, collection="netie", floor="internal", decided_at="t")
+        self.assertEqual(got, {"documents": 5, "stored": 3, "duplicate": 1, "refused": 1, "unclassified": 1})
+        rows = dict(((r[0], r[1]), r[2]) for r in conn.execute(
+            "SELECT d.title, dl.label_id, dl.status FROM document_label dl JOIN document d USING (document_id)"))
+        self.assertEqual(rows[("MSA", "doc_type:contract")], "applied")
+        self.assertEqual(rows[("MSA", "sensitivity:internal")], "applied")
+        self.assertNotIn(("Untyped scan", "doc_type:not-in-list"), rows)
+        self.assertEqual(rows[("Payroll", "sensitivity:restricted")], "applied")
+        self.assertNotIn(("Payroll", "sensitivity:internal"), rows)
+        self.assertFalse(any(label.startswith("doc_type:") for (title, label) in rows if title == "Untyped scan"))
+        self.assertEqual(conn.execute("PRAGMA foreign_key_check").fetchall(), [])
+
+    def test_sql_loads_into_a_seeded_database_twice(self) -> None:
+        import estate_paperless as ep
+        import estate_seed
+
+        conn = ep.scratch("netie", "internal")
+        ep.collect(self.fake([{"id": 1, "title": "Note", "tags": []}], [], {1: b"hello"}), conn,
+                   collection="netie", floor="internal", decided_at="t")
+        db = eo.connect()
+        db.executescript(estate_seed.to_sql(estate_seed.build()))
+        for _ in range(2):
+            db.executescript(ep.to_sql(conn))
+        self.assertEqual(db.execute("SELECT COUNT(*) FROM document WHERE collection_id='netie'").fetchone()[0], 1)
+        self.assertEqual(db.execute("PRAGMA foreign_key_check").fetchall(), [])
+
+
 class PostgresCheckNeverSkips(unittest.TestCase):
     def test_missing_dsn_is_a_failure_not_a_skip(self) -> None:
         import contextlib

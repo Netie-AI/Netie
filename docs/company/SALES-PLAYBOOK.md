@@ -5,6 +5,13 @@ Status: draft
 
 This page says who Netie sells to, how a lead is qualified, which pipeline stages the code uses, and how to answer a cost-focused buying committee without inventing proof. Netie has no paying customer yet, so nothing here has been tested on a real deal. It is not legal or tax advice.
 
+## 0. What we sell, in one line
+
+Netie connects the systems a company already has, lets staff ask and act across them
+through AI, and replaces the Excel files people keep by hand. A good example needs two or
+more systems, or removes work someone repeats every week. The fixed-fee services in
+`SERVICE-CATALOGUE.md` are how that gets installed at a customer.
+
 ## 1. Who we sell to
 
 - Fit line on the landing page: "For operations, finance and delivery leaders at companies of 500 people or more in Singapore, Malaysia and Indonesia."
