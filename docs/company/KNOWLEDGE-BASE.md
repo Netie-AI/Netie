@@ -174,5 +174,5 @@ The two PostgreSQL checks fail when no server is given. They never skip.
 - [Estate ontology](../../ecosystem/ESTATE-ONTOLOGY.md), generated
 - `scripts/estate_schema.sql`, `scripts/estate_ontology.py`, `scripts/estate_seed.py`, `scripts/test_estate_ontology.py`
 - `deploy/estate/README.md`
-- [NETIE.md](../../NETIE.md) section 4, [Internal/Agents/AGENT_SYSTEM.md](../../Internal/Agents/AGENT_SYSTEM.md) section 5
+- [NETIE.md](../../NETIE.md) section 4, `Internal/Agents/AGENT_SYSTEM.md` (in the repo, not on the site) section 5
 - [PROCESS-MAP.md](PROCESS-MAP.md), [INDUSTRY-PLAYBOOKS.md](INDUSTRY-PLAYBOOKS.md)
