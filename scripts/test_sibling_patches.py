@@ -11,7 +11,7 @@ constructor repo wrote under tests/ is changed. Extra `constructor-ir-4896ddd.pa
 `constructor-inspect-4896ddd.patch` are a thinner alternate stack (do not mix
 with the 3). Portable Python IR is `scripts/constructor_ir.py`.
 OpenVault patches apply on pin `3ba51cd` then `uv run pytest` on the routing+chat+crew-gate+ship-claim+free-pool files (>= 90 passed). The 28th patch (`openvault-crew-netie.patch`) makes `/api/crew/gate` call `from netie.crew import refuse_crew_gate` when Netie is installed. Then `openvault-crew-skill-ids.patch` lets kind=skill through when the POST carries ids-only `skill_ids`. Then `openvault-free-pool.patch` + `openvault-free-pool-route.patch` add `POST /api/route/free`. Then `openvault-ship-claim-ov.patch` forwards `ov=` from `claim_deploy` / the live engine label / `/api/ship/engine` (in-process crew post, no HTTP loopback). HT1 is still not done.
-Cortex `cortex-netie-path.patch` applies on pin `304bf84` (do not uv-add Netie.git). `cortex-web-via-runner.patch` applies on that pin (`default_broker` no web/discovery skip). `cortex-role-execute.patch` applies after those (`require_role` on execute modules). `cortex-observe-guard.patch` applies after those (`computer.observe` through guard_observe). dms `dms-netie-acl.patch` applies on pin `ebe65cc` (`live_ask` / browse through `netie.dms` when installed). Pointer `pointer-netie-hands.patch` then `pointer-observe-guard.patch` apply on pin `b42b98d` (UACC search drops planner/clipboard/window dump; native observe stays DR-0005; governed:true is opt-in). Control `control-netie-board.patch` applies on pin `93959c6` (`guard_issue_board` / Guacamole 405s). Netie-KB `kb-netie-index.patch` applies on pin `10356e5` (skill `kb_show` is ids-only). Founder apply-all: `scripts/apply_product_patches.py` clones the same pins (does not push).
+Cortex `cortex-netie-path.patch` applies on pin `304bf84` (do not uv-add Netie.git). `cortex-web-via-runner.patch` applies on that pin (`default_broker` no web/discovery skip). `cortex-role-execute.patch` applies after those (`require_role` on execute modules). `cortex-observe-guard.patch` applies after those (`computer.observe` through guard_observe). dms `dms-netie-acl.patch` applies on pin `ebe65cc` (`live_ask` / browse through `netie.dms` when installed). Pointer `pointer-netie-hands.patch` then `pointer-observe-guard.patch` apply on pin `b42b98d` (UACC search drops planner/clipboard/window dump; native observe stays DR-0005; governed:true is opt-in). Control `control-netie-board.patch` applies on pin `93959c6` (`guard_issue_board` / Guacamole 405s). Netie-KB `kb-netie-index.patch` applies on pin `10356e5` when the clone is readable (skill `kb_show` is ids-only). The repo is private: without `NETIE_KB_TOKEN` the KB test skips, it does not fail the gate. Founder apply-all: `scripts/apply_product_patches.py` clones the same pins (does not push).
 """
 
 from __future__ import annotations
@@ -35,6 +35,21 @@ _LOCAL_BIN = str(Path.home() / ".local" / "bin")
 os.environ["PATH"] = _LOCAL_BIN + os.pathsep + os.environ.get("PATH", "")
 
 
+def kb_clone_denied(blob: str) -> bool:
+    """True when git could not read private Netie-KB (no token), not a pin miss."""
+    text = blob.lower()
+    return any(
+        needle in text
+        for needle in (
+            "could not read username",
+            "authentication failed",
+            "repository not found",
+            "could not read password",
+            "access denied",
+        )
+    )
+
+
 def _run(
     cmd: list[str],
     cwd: Path | None = None,
@@ -51,6 +66,18 @@ def _run(
 
 
 class SiblingPatchTests(unittest.TestCase):
+    def test_kb_clone_denied_names_auth(self) -> None:
+        self.assertTrue(
+            kb_clone_denied(
+                "fatal: could not read Username for 'https://github.com': "
+                "No such device or address"
+            )
+        )
+        self.assertTrue(kb_clone_denied("Authentication failed for Netie-KB"))
+        self.assertTrue(kb_clone_denied("ERROR: Repository not found."))
+        self.assertFalse(kb_clone_denied("fatal: couldn't find remote ref 10356e5"))
+        self.assertFalse(kb_clone_denied(""))
+
     def test_constructor_compiler_tests_on_patched_head(self) -> None:
         patches = [PATCHES / name for name in CONSTRUCTOR_STACK]
         self.assertTrue(all(patch.is_file() for patch in patches))
@@ -918,6 +945,12 @@ class SiblingPatchTests(unittest.TestCase):
                 dest,
                 SIBLING_PINS["kb"],
             )
+            if clone.returncode != 0 and kb_clone_denied(
+                (clone.stderr or "") + (clone.stdout or "")
+            ):
+                self.skipTest(
+                    "Netie-KB private; set NETIE_KB_TOKEN to check kb-netie-index.patch"
+                )
             self.assertEqual(clone.returncode, 0, clone.stderr)
             applied = _run(["git", "apply", str(patch)], cwd=dest)
             self.assertEqual(applied.returncode, 0, applied.stderr)
