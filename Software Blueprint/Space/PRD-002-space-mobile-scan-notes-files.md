@@ -28,8 +28,8 @@ Apple's own document camera, text recognition and Pencil ink. Files are converte
 ## 2. Decisions taken (founder, 18 Dec 2026)
 
 - Both shells from one codebase.
-- Handwriting and formulas to typed text: Claude only, through the NAS shim. A note marked Work (Huawei) is never
-  sent (standing rule: Huawei work files stay on the NAS, never outside AI).
+- Handwriting and formulas to typed text: Claude only, through the NAS shim. A note marked Work (employer) is never
+  sent (standing rule: employer work files stay on the NAS, never outside AI).
 - Converting files happens in DropConvert on the NAS, not on the phone.
 - Built as parallel tickets under one epic (WIP law: this epic plus the DropConvert epic = two in flight).
 
@@ -47,12 +47,12 @@ Apple's own document camera, text recognition and Pencil ink. Files are converte
 
 - A second key vault or orchestrator; AI keys stay on the NAS shim.
 - App Store release (free Apple ID build only).
-- Sending Huawei material to any outside AI.
+- Sending employer material to any outside AI.
 
 ## 5. Success assertion
 
 > **WHEN** the founder scans, writes, signs or opens a file on his iPhone, **THE SYSTEM SHALL** give a clean result
-> in one flow with each option saying in one line what it does, and **SHALL NOT** send a note marked Work (Huawei)
+> in one flow with each option saying in one line what it does, and **SHALL NOT** send a note marked Work (employer)
 > off the NAS.
 
 ## Feedback ledger
