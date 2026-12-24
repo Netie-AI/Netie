@@ -106,7 +106,7 @@ Deep Agents is an allowed dependency (`deepagents` extra, MIT), under Cortex `to
 |---|---|---|---|
 | OpenVault | 2 | Keys, FreeRoute, leave-machine and deploy gate | An agent loop or a model server |
 | Cortex | 3 | Governed execution: manifest, ledger, actions, abstain | A model server or a UI |
-| DMS / Spaces | 4 | Evidence-backed answers over granted sources | The engine |
+| DMS / Spaces | 4 | Connects granted sources, answers with evidence, runs governed apps | The engine or a data finder |
 | AirGPT | 4 | Customer shell | A second vault or orchestrator |
 | Pointer | 4 | Desktop client. Intents go to Cortex | A second orchestrator |
 | Cortex-Crew | 4 | Operator factory. Not created yet | A second Cortex |

@@ -2,7 +2,8 @@
 
 Netie builds the layer that makes AI accountable enough to run a business on: every answer
 carries its evidence, every write goes through a gate, and the system refuses rather than
-guesses. We do not sell intelligence. We sell output you can put in front of an auditor.
+guesses. For a customer, that means one place that connects the systems they already have, lets
+staff ask and act across them through AI, and replaces the spreadsheets kept by hand. We do not sell intelligence. We sell output you can put in front of an auditor.
 
 This repo is the constitution (`NETIE.md`), the portable contracts product repos import
 (`netie/`, `scripts/`), and the ecosystem lane that takes permissive open-source projects
@@ -14,7 +15,7 @@ and ships them under the Netie brand with our gate on top (`ecosystem/`).
 |---|---|---|
 | OpenVault (FreeRoute, FreeBuild) | 2 | Keys, routing within budget, "may this leave the machine?" |
 | Cortex | 3 | Governed execution: evidence, manifest-enforced reads, ledger, abstain over guess |
-| DMS / Spaces | 4 | ChatGPT for a company's spreadsheets and databases, every answer attributable |
+| DMS / Spaces | 4 | Connects a company's databases and spreadsheets, answers across them with the rows shown, and replaces hand-kept sheets with governed apps |
 | AirGPT, Pointer, FreeIDE | 4 | Chat shell, desktop control, coding surface |
 | Cortex-Crew, Constructor, Netie Control | 4 | Operator factory, canvas, fleet board |
 

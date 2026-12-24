@@ -135,19 +135,19 @@ index 1965624..2df278c 100644
      if normalized is None:
          raise HTTPException(
 diff --git a/OpenMW/openmw/openvault/vault/proxy.py b/OpenMW/openmw/openvault/vault/proxy.py
-index 4b08a2c..223a591 100644
+index b76f559..f7f047c 100644
 --- a/OpenMW/openmw/openvault/vault/proxy.py
 +++ b/OpenMW/openmw/openvault/vault/proxy.py
-@@ -29,6 +29,7 @@ from openmw.openvault.route.execution import (
+@@ -33,6 +33,7 @@ from openmw.openvault.route.execution import (
      resolve_relay_handoff,
      shape_from_chat_body,
      sse_wrap_text,
 +    unported_http,
      user_text_from_body,
  )
- from openmw.openvault.vault.budget import estimate_tokens_for_body, prepare_hop_body
-@@ -586,6 +587,10 @@ async def chat_completions(
-     the return tuple is unpacked by four test modules that do not want it.
+ from openmw.openvault.vault.budget import (
+@@ -1469,6 +1470,10 @@ async def chat_completions(
+     is exactly the pre-policy pool walk.
      """
      trace = trace if trace is not None else HopTrace()
 +    unported = unported_http(body)
@@ -157,7 +157,7 @@ index 4b08a2c..223a591 100644
      refused = chat_shape_refusal(body)
      if refused:
          trace.error_type = "openvault_execution_shape"
-@@ -781,6 +786,10 @@ async def prepare_chat_stream(
+@@ -1765,6 +1770,10 @@ async def prepare_chat_stream(
      with the correct HTTP status (streaming cannot change status mid-flight).
      """
      trace = trace if trace is not None else HopTrace()
@@ -169,7 +169,7 @@ index 4b08a2c..223a591 100644
      if refused:
          trace.error_type = "openvault_execution_shape"
 diff --git a/OpenMW/tests/test_execution_chat.py b/OpenMW/tests/test_execution_chat.py
-index 5d2e747..bf140e3 100644
+index bd1a923..22dfcbb 100644
 --- a/OpenMW/tests/test_execution_chat.py
 +++ b/OpenMW/tests/test_execution_chat.py
 @@ -80,6 +80,63 @@ def test_v1_fusion_is_400_not_key_walk(
