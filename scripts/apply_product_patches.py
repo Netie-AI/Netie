@@ -5,9 +5,11 @@
     python3 scripts/apply_product_patches.py --product pointer --repo /path/to/Pointer
     python3 scripts/apply_product_patches.py --all
 
+Clones SIBLING_PINS (the SHAs the patches were cut against), not live HEAD.
+Patches were re-cut on 2026-11-12; when a sibling moves, re-cut and move its pin.
 Order matches sibling `scripts/test_sibling_patches.py`, not the README
 "independent" crew-gate placement (crew-gate must land before crew-netie).
-Constructor extras `constructor-*-4896ddd.patch` stay out of the 26-stack.
+Constructor extras `constructor-*-4896ddd.patch` stay out of the 3-patch stack.
 Does not push. Does not vendor OpenWork or Grok Bot. Cortex never
 `uv add` Netie.git.
 """
@@ -28,33 +30,10 @@ PATCHES = ROOT / "docs" / "patches"
 _LOCAL_BIN = str(Path.home() / ".local" / "bin")
 os.environ["PATH"] = _LOCAL_BIN + os.pathsep + os.environ.get("PATH", "")
 
-CONSTRUCTOR_26: tuple[str, ...] = (
+CONSTRUCTOR_STACK: tuple[str, ...] = (
+    "constructor-core-strict-ir.patch",
+    "constructor-engine-core.patch",
     "constructor-compiler-tests.patch",
-    "constructor-empty-graph.patch",
-    "constructor-ir-refuse.patch",
-    "constructor-ir-ids.patch",
-    "constructor-ghost-refuse.patch",
-    "constructor-ir-emit.patch",
-    "constructor-tool-action.patch",
-    "constructor-inspect-action.patch",
-    "constructor-inspect-object.patch",
-    "constructor-inspect-tier.patch",
-    "constructor-chat-object.patch",
-    "constructor-topo-leftover.patch",
-    "constructor-ir-entry.patch",
-    "constructor-ir-output.patch",
-    "constructor-ir-object.patch",
-    "constructor-ir-bind.patch",
-    "constructor-ir-action-allow.patch",
-    "constructor-ir-intake.patch",
-    "constructor-ir-hitl.patch",
-    "constructor-ir-connected.patch",
-    "constructor-ir-note.patch",
-    "constructor-ir-cortex-post.patch",
-    "constructor-object-pick.patch",
-    "constructor-engine-order.patch",
-    "constructor-ir-post.patch",
-    "constructor-ir-kahn-nodes.patch",
 )
 
 CONSTRUCTOR_EXTRAS: tuple[str, ...] = (
@@ -99,11 +78,25 @@ OPENVAULT_STACK: tuple[str, ...] = (
     "openvault-ship-claim-ov.patch",
 )
 
+# Measured SHAs the patches were re-cut against on 2026-11-12 (KB: 2026-08-28).
+# The gate and --all clone these pins, not live HEAD, so a sibling push cannot
+# turn this repo red. When a sibling moves, re-cut the lane and move its pin.
+SIBLING_PINS: dict[str, str] = {
+    "constructor": "bfc7d3b7df8bc02c1729e48c7354032982f395ce",
+    "openvault": "3ba51cdc307f539be13fd872230d660d31436bab",
+    "cortex": "304bf843cabfa1a2714c6a64ca0c4a9e4aac6099",
+    "dms": "ebe65ccdd1e69ace7687f12aa35f155b96d9cdb3",
+    "pointer": "b42b98dd431aa8b0c2462767caf3c4380ee90e56",
+    "control": "93959c6f91c2cbfdce5f98da0b1a3161c85c1a63",
+    "kb": "10356e58d1606b9b6bc2131edebc84bd0e42ab50",
+}
+
 
 @dataclass(frozen=True)
 class Stack:
     repo: str
     branch: str
+    pin: str
     patches: tuple[str, ...]
     cwd: str = "."
     uv_add_netie: bool = False
@@ -115,13 +108,15 @@ STACKS: dict[str, Stack] = {
     "constructor": Stack(
         repo="https://github.com/Netie-AI/constructor.git",
         branch="landing-9-first-path",
-        patches=CONSTRUCTOR_26,
+        pin=SIBLING_PINS["constructor"],
+        patches=CONSTRUCTOR_STACK,
         verify=(["node", "--test", "tests/compiler.test.cjs"],),
         min_passed=62,
     ),
     "openvault": Stack(
         repo="https://github.com/Netie-AI/OpenVault.git",
         branch="main",
+        pin=SIBLING_PINS["openvault"],
         patches=OPENVAULT_STACK,
         cwd="OpenMW",
         uv_add_netie=True,
@@ -131,15 +126,19 @@ STACKS: dict[str, Stack] = {
                 "run",
                 "pytest",
                 "tests/test_route_strategies.py",
+                "tests/test_route_strategies_netie.py",
+                "tests/test_detect_stacks_tmp_path.py",
                 "tests/test_execution_shapes.py",
                 "tests/test_execution_chat.py",
                 "tests/test_freeroute_acceptance.py",
                 "tests/test_freeroute_metering.py",
+                "tests/test_freeroute_metering_strip.py",
                 "tests/test_crew_gate.py",
                 "tests/test_crew_netie_gate.py",
                 "tests/test_ship_netie_claim.py",
                 "tests/test_free_pool.py",
                 "tests/test_free_pool_route.py",
+                "tests/test_access_routing.py",
                 "-q",
                 "--tb=line",
             ],
@@ -149,6 +148,7 @@ STACKS: dict[str, Stack] = {
     "cortex": Stack(
         repo="https://github.com/Netie-AI/Cortex.git",
         branch="main",
+        pin=SIBLING_PINS["cortex"],
         patches=(
             "cortex-netie-path.patch",
             "cortex-web-via-runner.patch",
@@ -173,21 +173,34 @@ STACKS: dict[str, Stack] = {
     "dms": Stack(
         repo="https://github.com/Netie-AI/dms.git",
         branch="main",
+        pin=SIBLING_PINS["dms"],
         patches=("dms-netie-acl.patch", "dms-demo-acl-resolve.patch"),
         uv_add_netie=True,
         verify=(
             [
                 "pytest",
                 "tests/test_netie_acl.py",
+                "tests/test_netie_acl_paths.py",
                 "tests/test_space_acl_boundary.py",
                 "tests/test_live_ask.py",
                 "-q",
+            ],
+            # dms CI (.github/workflows/ci.yml): the same two commands.
+            ["ruff", "check", "apps", "packages", "tests"],
+            [
+                "mypy",
+                "apps/api/dms_api",
+                "packages/core/dms_core",
+                "packages/cortex_client/cortex_client",
+                "packages/executor/dms_executor",
+                "packages/ledger/dms_ledger",
             ],
         ),
     ),
     "pointer": Stack(
         repo="https://github.com/Netie-AI/Pointer.git",
         branch="main",
+        pin=SIBLING_PINS["pointer"],
         patches=("pointer-netie-hands.patch", "pointer-observe-guard.patch"),
         uv_add_netie=True,
         verify=(
@@ -199,6 +212,7 @@ STACKS: dict[str, Stack] = {
     "control": Stack(
         repo="https://github.com/Netie-AI/netie-control.git",
         branch="main",
+        pin=SIBLING_PINS["control"],
         patches=("control-netie-board.patch",),
         uv_add_netie=True,
         verify=(
@@ -209,11 +223,12 @@ STACKS: dict[str, Stack] = {
                 "-q",
             ],
         ),
-        min_passed=51,
+        min_passed=149,
     ),
     "kb": Stack(
         repo="https://github.com/Netie-AI/Netie-KB.git",
         branch="main",
+        pin=SIBLING_PINS["kb"],
         patches=("kb-netie-index.patch",),
         uv_add_netie=True,
         verify=(["python3", "tests/test_netie_index.py"],),
@@ -280,21 +295,32 @@ def verify_stack(name: str, dest: Path, *, netie: Path) -> None:
         print(blob[-500:] if len(blob) > 500 else blob)
 
 
-def _clone(stack: Stack, dest: Path) -> None:
-    cloned = _run(
-        [
-            "git",
-            "clone",
-            "--depth",
-            "1",
-            "--branch",
-            stack.branch,
-            stack.repo,
-            str(dest),
-        ],
-        cwd=ROOT,
-        timeout=180,
+def _clone_pinned(
+    url: str, dest: Path, sha: str, *, timeout: int = 180
+) -> subprocess.CompletedProcess[str]:
+    dest.mkdir(parents=True, exist_ok=True)
+    probed = _run(["git", "init"], cwd=dest, timeout=timeout)
+    if probed.returncode != 0:
+        return probed
+    probed = _run(
+        ["git", "remote", "add", "origin", url], cwd=dest, timeout=timeout
     )
+    if probed.returncode != 0:
+        return probed
+    probed = _run(
+        ["git", "fetch", "--depth", "1", "origin", sha], cwd=dest, timeout=timeout
+    )
+    if probed.returncode != 0:
+        return probed
+    return _run(
+        ["git", "-c", "advice.detachedHead=false", "checkout", "FETCH_HEAD"],
+        cwd=dest,
+        timeout=timeout,
+    )
+
+
+def _clone(stack: Stack, dest: Path) -> None:
+    cloned = _clone_pinned(stack.repo, dest, stack.pin)
     if cloned.returncode != 0:
         raise SystemExit(cloned.stderr or cloned.stdout)
 
@@ -302,7 +328,9 @@ def _clone(stack: Stack, dest: Path) -> None:
 def _print_dry_run(names: list[str]) -> None:
     for name in names:
         stack = STACKS[name]
-        print(f"# {name} {stack.branch} uv_add={stack.uv_add_netie}")
+        print(
+            f"# {name} {stack.branch} pin={stack.pin} uv_add={stack.uv_add_netie}"
+        )
         for patch_name in stack.patches:
             print(f"git apply docs/patches/{patch_name}")
         print("do not push")
