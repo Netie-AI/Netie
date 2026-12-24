@@ -1,0 +1,6 @@
+{
+  "note": "Names that must never appear in anything Netie publishes, stored as sha256 of the lowercase word so the repo does not spell them out. Add a word with: python -m netie_exposure hash-name WORD. A match is refused with no negation exception.",
+  "sha256": [
+    "b81c8201acfc7639be3bd3d7f875ba5ca76e422fa2163cec9dace50662b637a7"
+  ]
+}

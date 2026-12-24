@@ -21,3 +21,6 @@ key.md
 # Never re-commit provider key notes (security)
 /Free APIs for OpenVault Free/
 **/Keys.txt
+
+# Company database files (deploy/estate). Never commit a database.
+/deploy/estate/pgdata/

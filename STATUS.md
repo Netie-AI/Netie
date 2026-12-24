@@ -11,10 +11,12 @@
 - `README.md` / `AGENTS.md` / `CLAUDE.md` bind agents to `NETIE.md`. Crew wrap stays **3/10**. HT1 not done. Score stays **2/10**. C2/MIN_TESTS stand.
 
 - 2026-11-20: five recut-2 sessions in flight (Cortex, OpenVault, constructor, Control, dms), each on `claude/recut2-<lane>` stacked on PR #59, under `docs/decisions/DR-PROPOSED-parked-patches-yield-to-sibling-tests.md`. The bar is the sibling's own suite, unpatched vs patched on the pin, not only the gate. Nothing from them is merged yet. Shape and rulings: `docs/subagents_findings/2026-11-20-wave3-sessions.md`.
+- Company handbook and outbound (DR-0003, **accepted** 2026-12-24; PRD-003, draft): `docs/company/` reference pages, site renderer `scripts/build_handbook.py` (target `wiki.netie.ai`, not deployed), outbound pipeline in `exposure/` with sending off. Measured 2026-12-10: exposure 70 tests pass, 12 of 12 guard mutations caught. No touch sent, no customer, handbook is method not experience. This is a third front against the two-epic WIP law.
+- Company database and estate ontology (DR-0004, **accepted** 2026-12-24): `scripts/estate_schema.sql` is the ontology (20 objects, 37 links, generated to `ecosystem/ESTATE-ONTOLOGY.md`), with an ingest and label contract in `netie.estate`, an isolated install in `deploy/estate/` and a seed that files this repo's 64 governed documents. Measured 2026-12-11: 24 SQLite tests, PostgreSQL 16 contract and deploy checks passed, 25 of 25 guard mutations caught, 1,000,000 documents loaded and queried under row security (figures in the DR). Decisions 1 to 4 closed. Running on the NAS since 2026-12-11 (64 documents). Paperless bridge `scripts/estate_paperless.py` tested on a fake API only; the library held 0 files. No DMS code touched.
 
 ## Next (founder clicks)
 
-1. Revoke leaked keys. 2. Contents write on product remotes + env URLs, then boot a new agent. 3. Create Cortex-Crew. 4. Private Netie-AI repos for first forks (freeide, freeroute, airgpt) and grant write. 5. Unresolved names in `ecosystem/ECOSYSTEM.md`.
+1. Revoke leaked keys. 2. Contents write on product remotes + env URLs, then boot a new agent. 3. Create Cortex-Crew. 4. Private Netie-AI repos for first forks (freeide, freeroute, airgpt) and grant write. 5. Unresolved names in `ecosystem/ECOSYSTEM.md`. Handbook site: enable Pages (build type: Actions), custom domain `wiki.netie.ai`, DNS CNAME `wiki` -> `netie-ai.github.io`. Before any live outbound send: sender identity, mailbox and domain, and the sender's right to sell (`docs/company/SIMULATIONS.md` gaps 10 to 12).
 
 ## Later
 

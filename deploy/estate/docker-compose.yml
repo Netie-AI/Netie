@@ -1,0 +1,41 @@
+# Netie company database (DR-0004). One isolated PostgreSQL, nothing else in it.
+#
+# Isolated means: its own container, its own volume, its own network, bound to loopback.
+# No other app shares this server. Applications log in as netie_app, which sees one
+# collection at a time and cannot delete. The owner account is for seeding and migrations.
+#
+# Start:  cp .env.example .env && edit .env && docker compose up -d
+# The files under scripts/ are the source. This folder only mounts them.
+
+name: netie-estate
+
+services:
+  estate-db:
+    image: postgres:16
+    container_name: netie-estate-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: netie_estate
+      POSTGRES_USER: estate_owner
+      POSTGRES_PASSWORD: ${ESTATE_OWNER_PASSWORD:?set ESTATE_OWNER_PASSWORD in .env}
+      NETIE_APP_PASSWORD: ${NETIE_APP_PASSWORD:?set NETIE_APP_PASSWORD in .env}
+    ports:
+      # Loopback only. Reach it from other machines over Tailscale or an SSH tunnel.
+      # Never publish this port on a LAN or public interface.
+      - "127.0.0.1:${ESTATE_PORT:-5433}:5432"
+    volumes:
+      - ${ESTATE_DATA_DIR:-./pgdata}:/var/lib/postgresql/data
+      - ../../scripts/estate_schema.sql:/docker-entrypoint-initdb.d/10-schema.sql:ro
+      - ../../scripts/estate_rls.pg.sql:/docker-entrypoint-initdb.d/20-rls.sql:ro
+      - ../../scripts/estate_roles.pg.sql:/estate/roles.sql:ro
+      - ./30-roles.sh:/docker-entrypoint-initdb.d/30-roles.sh:ro
+    networks: [estate]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U estate_owner -d netie_estate"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+networks:
+  estate:
+    name: netie-estate

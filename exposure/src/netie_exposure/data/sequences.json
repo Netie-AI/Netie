@@ -1,0 +1,67 @@
+{
+  "note": "Short touches per segment, written to the cold-pitch rules: connect the systems they already have, ask across them, turn the shared Excel into a small app. Never a data finder or a free report. {opener} is one sentence about THIS firm from its own public page. Under 120 words before the footer. No invented customers, results or connectors. Every draft still passes the claims gate.",
+  "segments": {
+    "operations": [
+      {
+        "subject": "The person between your two systems",
+        "body": "Hi {first_name},\n\n{opener}\n\nSales probably sit in one system and stock in an Excel file, so a question like \"who is buying less this quarter, and what stock are we holding for them?\" takes someone half a day.\n\nWe connect the two. Your team asks in plain words and gets the answer with the rows behind it. The Excel file everyone edits can become one small app, with a history of who changed what.\n\nWe read your systems without changing them, and it can run on your own server. We are new, so you would deal with the engineer who builds it.\n\nWhat do you run on today: AutoCount, SQL Account, or mostly Excel?"
+      },
+      {
+        "subject": "Re: The person between your two systems",
+        "body": "Hi {first_name},\n\n{opener}\n\nOne more line, then I will stop. We start with one department and up to five sources, and nothing in your systems is changed.\n\nIf it helps, I can show it on a made-up company in 20 minutes. Who at {company} looks after the stock or sales files?"
+      },
+      {
+        "subject": "Closing the loop, {first_name}",
+        "body": "Hi {first_name},\n\n{opener}\n\nLast note from me. A one-word reply (later / no) is enough and I will act on it."
+      }
+    ],
+    "finance": [
+      {
+        "subject": "Month-end numbers from three places",
+        "body": "Hi {first_name},\n\n{opener}\n\nMonth-end probably means pulling figures from the accounting system, a sales export and a few shared Excel files, then checking they agree.\n\nWe connect those sources in one place. You ask \"which customers are over 60 days and still ordering?\" and get the answer with the rows it came from. The schedule someone rebuilds every month can become one small app with a history.\n\nWe only read your systems, access is set per team, and personal data is masked.\n\nWhat do you run on today: AutoCount, SQL Account, or mostly Excel?"
+      },
+      {
+        "subject": "Re: Month-end numbers from three places",
+        "body": "Hi {first_name},\n\n{opener}\n\nIf this is not yours to look at, who at {company} owns the month-end files? A 20-minute look on a made-up company is enough to judge it."
+      },
+      {
+        "subject": "Closing the loop, {first_name}",
+        "body": "Hi {first_name},\n\n{opener}\n\nLast note from me. A one-word reply (later / no) is enough and I will act on it."
+      }
+    ],
+    "delivery": [
+      {
+        "subject": "The tracker three people keep updating",
+        "body": "Hi {first_name},\n\n{opener}\n\nProject status probably lives in a shared Excel tracker that three people update, while the real figures sit in the ERP or a database.\n\nWe connect them. The tracker becomes one small app on the same data, with a history of every change, and the team asks across projects in plain words, with the rows behind each answer.\n\nWe read your systems without changing them, starting with one team.\n\nWhat do you track projects in today: Excel, a database, or an ERP?"
+      },
+      {
+        "subject": "Re: The tracker three people keep updating",
+        "body": "Hi {first_name},\n\n{opener}\n\nWho else at {company} keeps that tracker? I can show it on a made-up company in 20 minutes."
+      },
+      {
+        "subject": "Closing the loop, {first_name}",
+        "body": "Hi {first_name},\n\n{opener}\n\nLast note from me. A one-word reply (later / no) is enough and I will act on it."
+      }
+    ],
+    "partner": [
+      {
+        "subject": "Subcontract capacity for AI assistant work",
+        "body": "Hi {first_name},\n\n{opener}\n\nWe are a small engineering team in Malaysia. We do the field work on AI assistant projects: mapping repeat work, building assistants with an approval step, and on-site AI server setup. We are looking to work under a prime on one project where you need hands.\n\nWould you be open to a short call to see if there is a fit?"
+      },
+      {
+        "subject": "Re: Subcontract capacity for AI assistant work",
+        "body": "Hi {first_name},\n\n{opener}\n\nOur services and delivery steps are at https://netie.ai/services/ and our code is public at https://github.com/Netie-AI\n\nIf partnerships sit with someone else at {company}, please point me there."
+      }
+    ],
+    "investor": [
+      {
+        "subject": "Netie: accountable AI for business, Malaysia",
+        "body": "Hi {first_name},\n\n{opener}\n\nNetie connects the systems a company already has, lets staff ask and act across them through AI, and replaces the Excel files people keep by hand. Every answer carries the rows it came from, and the system refuses rather than guesses. The code is open at https://github.com/Netie-AI and we fund the work through a services line.\n\nWe are pre-revenue and not raising on a deadline. I would value 20 minutes of your view on the thesis. One-page summary on request."
+      },
+      {
+        "subject": "Re: Netie: accountable AI for business, Malaysia",
+        "body": "Hi {first_name},\n\n{opener}\n\nIf it is easier, the white paper is in the public repo: https://github.com/Netie-AI/Netie\n\nNo reply needed if this is outside your focus."
+      }
+    ]
+  }
+}

@@ -25,3 +25,4 @@ packages = ["netie", "netie._contracts"]
 
 [tool.setuptools.package-data]
 netie = ["py.typed"]
+"netie._contracts" = ["*.sql"]

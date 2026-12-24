@@ -92,3 +92,35 @@ python -m netie_exposure auto --grant-auto --live   # needs tokens in .env
 
 See `EXTRACT.md`. This parent repo is private; stars need a public `Netie-AI/exposure`.
 
+## Outbound (PRD-003): prospects, drafts, approval, send
+
+Personal outreach, one prospect at a time. Not a mailer. Sending is off by default.
+
+```bash
+python -m netie_exposure outbound add --company "Acme Sdn Bhd" --contact "Aina Rahman" \
+  --email ops@acme.example --country MY --segment operations \
+  --source-kind public_page --source-url https://acme.example/contact
+python -m netie_exposure outbound draft 1 --opener "One sentence about THEM, from a public page."
+python -m netie_exposure outbound approve 1 --by "Your Name"
+python -m netie_exposure outbound send 1            # dry run, prints what would go
+python -m netie_exposure outbound report            # funnel counts, no personal data
+```
+
+| Rule | Enforced by |
+|------|-------------|
+| No send without a named approval | `outbound.send` + `test_no_send_without_a_named_approval` |
+| Approval covers the exact text (hash checked at send) | `test_approval_covers_the_exact_text` |
+| Dry run unless `--live` and `EXPOSURE_OUTBOUND_SEND=1` | `test_send_is_a_labelled_dry_run_by_default`, `test_cli_round_trip_stays_dry` |
+| Suppression checked at add, draft and send | `test_suppression_*` |
+| No bought lists, no contacts from social sites | `test_prospect_needs_a_provable_source` |
+| Cold contact in a consent-first country (MY, ID) needs a recorded basis | `test_consent_first_country_needs_a_recorded_basis` |
+| Every draft has a personal opener, sender identity and opt-out | `test_draft_*` |
+| Claims gate on every draft (no unearned certifications, no employer-name credential) | `test_draft_refuses_denied_claims` |
+| Daily cap per mailbox, hard ceiling 30 | `test_daily_cap_holds_and_bulk_is_refused` |
+| Rolling 30-day and 365-day ceilings under the Singapore bulk limbs | `test_rolling_caps_stay_under_the_bulk_limbs` |
+| A reply ends the sequence | `test_a_reply_stops_the_sequence` |
+| LinkedIn and WhatsApp are drafted here, sent by hand | `test_manual_channels_are_never_sent_by_code` |
+| A failed send is recorded on the row | `test_failed_send_is_recorded_not_hidden` |
+
+The prospect database is personal data. It lives outside the repo (`EXPOSURE_OUTBOUND_DB`).
+The law differs by country and this pack is not legal advice. See `docs/company/` in the estate repo.

@@ -2,10 +2,30 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
+import re
 from pathlib import Path
 
 _DATA = Path(__file__).resolve().parent / "data" / "claims_deny.json"
+_HASHED = Path(__file__).resolve().parent / "data" / "claims_deny_hashed.json"
+_WORD = re.compile(r"[a-z0-9]+")
+
+
+def _hashed_names() -> frozenset[str]:
+    payload = json.loads(_HASHED.read_text(encoding="utf-8"))
+    return frozenset(str(h) for h in payload["sha256"])
+
+
+def name_hash(word: str) -> str:
+    return hashlib.sha256(word.strip().lower().encode("utf-8")).hexdigest()
+
+
+def find_private_names(text: str) -> list[str]:
+    """Words whose hash is on the private list. Reported by hash prefix, never by the word."""
+    names = _hashed_names()
+    hits = {h for h in (name_hash(w) for w in _WORD.findall(text.lower())) if h in names}
+    return sorted(f"private-name:{h[:8]}" for h in hits)
 
 
 def _phrases() -> list[str]:
@@ -48,7 +68,7 @@ def find_denied(text: str) -> list[str]:
                 continue
             hits.append(p)
             break
-    return hits
+    return hits + find_private_names(text)
 
 
 def assert_clean(text: str) -> str:
