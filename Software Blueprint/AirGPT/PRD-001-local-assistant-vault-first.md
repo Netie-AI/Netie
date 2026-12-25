@@ -5,7 +5,7 @@
 **Status:** draft - vault-first not yet sliced; **F1 founder YES - Wave Demo-0 in flight**
 **Repos in scope:** `jian-hong/AirGPT`
 **Created:** 2026-08-03
-**Amended:** 2026-08-03 evening (F7-F9 routing); 2026-08-03 night (founder YES F7a+F8a MVP -> EPIC-D03); 2026-08-03 (F10-F12: reveal UI extend #14, Docs thin YES / secure PARK P9, strong reasoning extend #15); 2026-08-03 (F13: laptop-safe ~50MB 4-workbook SIRA+hybrid bench  -  amend #13; P2/P6 untouched); 2026-08-03 (F14: continuous SQL after workbook locate  -  new RAG-BENCH-10 under D01; DMS regex standards PARK P10); 2026-08-03 (F15: Excel-native Copilot/orchestration wave  -  EPIC-D04 surface + DMS EPIC-016; P3 superseded; not F14/#21); 2026-08-03 (F16: Settings post-create depth/arch/adaptive + rebuild  -  new RAG-BENCH-11 under D01); 2026-08-03 (F15 NEEDS-YOU resolved: Pointer-primary paste + Excel Copilot path dependency YES; MCP secondary); 2026-08-06 (F17-F20 intake logged, **all four NEEDS-YOU** - none maps to an open epic; no epic filed, no ticket filed; recommend a new PRD-002 for the agent surface rather than widening this one); 2026-08-07 (F21 tunnel reachability defect -> **EPIC-D03 filed as [#26](https://github.com/jian-hong/AirGPT/issues/26)**, authorized 2026-08-03 but never on GitHub; D03 acceptance amended with a reach clause; ticket sketch HOST-DEMO-03. F22 per-device access grants **split**: F22a **NEEDS-YOU / PRD amendment + recommend DR-0003**; F22b dead access bar -> HOST-DEMO-04 under #26); 2026-08-07 (**F22a answered YES by founder - level-based access grants, recorded as DR-0003 `proposed`**; shareable classes = `read_only` / `use_host_ai` / `use_own_ai`; per-file grants deferred; five parameters still founder-owed; build blocked until DR-0003 accepted. **F23** hub access + share QR defect logged with **routing decided in advance by cause**); 2026-08-20 (**F25a-F25e** RAG quality bundle - two halves route into open epics as defects, three are PRD amendments; **F25a default-flip recommends DR-0004 (founder's call)**; **F25c chunking refused into an open epic on file contention**; **F25e refused as unsliceable until the founder sets the bar**. **F26** EPIC-D02 has six ops endpoints and zero UI callers -> OPS-DEMO-04 under [#16](https://github.com/jian-hong/AirGPT/issues/16). **F27** product imports its xlsx engine from `tests/RAG` at runtime - silent-None half amends [#21](https://github.com/jian-hong/AirGPT/issues/21), location half **recommends DR-0005 (delegable, not founder-owed)**. **F28** header detection picks banner rows - same root-cause CLASS as F21 - amends [#21](https://github.com/jian-hong/AirGPT/issues/21); the drift gate that cannot fail gets its own ticket RAG-BENCH-14 under [#6](https://github.com/jian-hong/AirGPT/issues/6). **#13 rescored at n=320: 0.5375 value accuracy - the "~99%" bar is falsified, not merely unclaimable.** No epic filed, no ticket filed, no issue opened or closed by this intake); 2026-08-20 later (**F25a REFRAMED by the founder - it was never the depth knob.** Three asks: adaptive **search strategy** (F25a1), **LLM as evaluator** (F25a2), **PR-AUC / precision-recall** (F25a3). **DR-0004 WITHDRAWN** - it proposed flipping `depth_default`, which the founder never asked for; the defect half was real and is fixed by `bb71a4c8`. F25a1 and F25a2 are **PRD amendments, NEEDS-YOU**; F25a3 splits - honest metrics into **EPIC-D01 [#6](https://github.com/jian-hong/AirGPT/issues/6)** as RAG-BENCH-15, true PR-AUC blocked on a qrels set that does not exist. **F25c AUTHORIZED as EPIC-D05** with the fingerprint precondition; **F25d AUTHORIZED with shape** - opt-in alternative, mock fixtures first. Embedder premise corrected: hash is the fresh-clone default only, the n=320 score was measured on `st`, and the real blocker is that `st` loads an English-only model. **F25e remains open.** **WIP now three against a limit of two**); 2026-08-21 (**F29/F31 F13 SPLIT ACCEPTED** - `~99%` was never one target. **F13a** freezes the clean corpus at 400/400 over five seeds as a **regression floor**; **F13b** is the open messy-pack target at **>=0.99 pooled, n>=320, no workbook below 0.95, no family below 0.90, malformed_ask_rate below 5%**. Metric vocabulary fixed to `value_accuracy` / `schema_link_accuracy` (per family only) / `malformed_ask_rate` / `abstention_rate`; **`precision@k`, `recall@k`, PR-AUC and MAP are forbidden** until a graded multi-document qrels set exists, because `rag/evaluate.py:67` has one relevant document per query. **F30/F31 NO ORPHAN TICKETS** is now estate law in `DOCUMENT_SYSTEM.md` and `AGENT_SYSTEM.md`, with two collisions resolved by the founder: **the amendment gate wins** - a generated epic may only hold work an existing PRD clause authorizes - and **WIP counts in-flight epics, not open ones**. **F32:** #31 landed (`091bc109`), pack re-measured at **0.6219 value / 0.6813 schema-link at n=320**; `row_range_nocol` regressed 0.77 -> 0.52 and is in flight under D07; **`malformed_ask_rate` is still absent from the artifact**, so F13b's malformed clause currently asserts on a quantity nothing records); 2026-08-22 (F34-F37 Mode B hold-board: #27/#32/#30 status, Cortex#42 NEEDS-YOU; no tickets filed, no Cortex write); 2026-08-25 (**F48-F50** intake: F48 CI double-run - repo-infra exemption, fix direct, no ticket; F49 cross-agent crew layer - **NEEDS-YOU** Cortex-side amendment, cross-row Cortex F12, no build; F50 constructor sidecar branch `34351026` - **NEEDS-YOU** PRD amendment, branch parked, no PR/merge. No epic filed, no ticket filed)
+**Amended:** 2026-08-03 evening (F7-F9 routing); 2026-08-03 night (founder YES F7a+F8a MVP -> EPIC-D03); 2026-08-03 (F10-F12: reveal UI extend #14, Docs thin YES / secure PARK P9, strong reasoning extend #15); 2026-08-03 (F13: laptop-safe ~50MB 4-workbook SIRA+hybrid bench  -  amend #13; P2/P6 untouched); 2026-08-03 (F14: continuous SQL after workbook locate  -  new RAG-BENCH-10 under D01; DMS regex standards PARK P10); 2026-08-03 (F15: Excel-native Copilot/orchestration wave  -  EPIC-D04 surface + DMS EPIC-016; P3 superseded; not F14/#21); 2026-08-03 (F16: Settings post-create depth/arch/adaptive + rebuild  -  new RAG-BENCH-11 under D01); 2026-08-03 (F15 NEEDS-YOU resolved: Pointer-primary paste + Excel Copilot path dependency YES; MCP secondary); 2026-08-06 (F17-F20 intake logged, **all four NEEDS-YOU** - none maps to an open epic; no epic filed, no ticket filed; recommend a new PRD-002 for the agent surface rather than widening this one); 2026-08-07 (F21 tunnel reachability defect -> **EPIC-D03 filed as [#26](https://github.com/jian-hong/AirGPT/issues/26)**, authorized 2026-08-03 but never on GitHub; D03 acceptance amended with a reach clause; ticket sketch HOST-DEMO-03. F22 per-device access grants **split**: F22a **NEEDS-YOU / PRD amendment + recommend DR-0003**; F22b dead access bar -> HOST-DEMO-04 under #26); 2026-08-07 (**F22a answered YES by founder - level-based access grants, recorded as DR-0003 `proposed`**; shareable classes = `read_only` / `use_host_ai` / `use_own_ai`; per-file grants deferred; five parameters still founder-owed; build blocked until DR-0003 accepted. **F23** hub access + share QR defect logged with **routing decided in advance by cause**); 2026-08-20 (**F25a-F25e** RAG quality bundle - two halves route into open epics as defects, three are PRD amendments; **F25a default-flip recommends DR-0004 (founder's call)**; **F25c chunking refused into an open epic on file contention**; **F25e refused as unsliceable until the founder sets the bar**. **F26** EPIC-D02 has six ops endpoints and zero UI callers -> OPS-DEMO-04 under [#16](https://github.com/jian-hong/AirGPT/issues/16). **F27** product imports its xlsx engine from `tests/RAG` at runtime - silent-None half amends [#21](https://github.com/jian-hong/AirGPT/issues/21), location half **recommends DR-0005 (delegable, not founder-owed)**. **F28** header detection picks banner rows - same root-cause CLASS as F21 - amends [#21](https://github.com/jian-hong/AirGPT/issues/21); the drift gate that cannot fail gets its own ticket RAG-BENCH-14 under [#6](https://github.com/jian-hong/AirGPT/issues/6). **#13 rescored at n=320: 0.5375 value accuracy - the "~99%" bar is falsified, not merely unclaimable.** No epic filed, no ticket filed, no issue opened or closed by this intake); 2026-08-20 later (**F25a REFRAMED by the founder - it was never the depth knob.** Three asks: adaptive **search strategy** (F25a1), **LLM as evaluator** (F25a2), **PR-AUC / precision-recall** (F25a3). **DR-0004 WITHDRAWN** - it proposed flipping `depth_default`, which the founder never asked for; the defect half was real and is fixed by `bb71a4c8`. F25a1 and F25a2 are **PRD amendments, NEEDS-YOU**; F25a3 splits - honest metrics into **EPIC-D01 [#6](https://github.com/jian-hong/AirGPT/issues/6)** as RAG-BENCH-15, true PR-AUC blocked on a qrels set that does not exist. **F25c AUTHORIZED as EPIC-D05** with the fingerprint precondition; **F25d AUTHORIZED with shape** - opt-in alternative, mock fixtures first. Embedder premise corrected: hash is the fresh-clone default only, the n=320 score was measured on `st`, and the real blocker is that `st` loads an English-only model. **F25e remains open.** **WIP now three against a limit of two**); 2026-08-21 (**F29/F31 F13 SPLIT ACCEPTED** - `~99%` was never one target. **F13a** freezes the clean corpus at 400/400 over five seeds as a **regression floor**; **F13b** is the open messy-pack target at **>=0.99 pooled, n>=320, no workbook below 0.95, no family below 0.90, malformed_ask_rate below 5%**. Metric vocabulary fixed to `value_accuracy` / `schema_link_accuracy` (per family only) / `malformed_ask_rate` / `abstention_rate`; **`precision@k`, `recall@k`, PR-AUC and MAP are forbidden** until a graded multi-document qrels set exists, because `rag/evaluate.py:67` has one relevant document per query. **F30/F31 NO ORPHAN TICKETS** is now estate law in `DOCUMENT_SYSTEM.md` and `AGENT_SYSTEM.md`, with two collisions resolved by the founder: **the amendment gate wins** - a generated epic may only hold work an existing PRD clause authorizes - and **WIP counts in-flight epics, not open ones**. **F32:** #31 landed (`091bc109`), pack re-measured at **0.6219 value / 0.6813 schema-link at n=320**; `row_range_nocol` regressed 0.77 -> 0.52 and is in flight under D07; **`malformed_ask_rate` is still absent from the artifact**, so F13b's malformed clause currently asserts on a quantity nothing records); 2026-08-22 (F34-F37 Mode B hold-board: #27/#32/#30 status, Cortex#42 NEEDS-YOU; no tickets filed, no Cortex write); 2026-08-25 (**F48-F50** intake: F48 CI double-run - repo-infra exemption, fix direct, no ticket; F49 cross-agent crew layer - **NEEDS-YOU** Cortex-side amendment, cross-row Cortex F12, no build; F50 constructor sidecar branch `34351026` - **NEEDS-YOU** PRD amendment, branch parked, no PR/merge. No epic filed, no ticket filed); 2026-12-25 (**F51-F53 Wave H-1, owner request via crew issue #10:** AirGPT is the face, Crew is the inside, Cortex is the brain. F51 tracker panel + read-only chat tool -> **EPIC-002**; F52 Crew as a panel, open the running Crew, owner only -> **EPIC-003**; F53 Cortex via OpenVault with an owner-only `owner-shim` provider -> **EPIC-001**, the first vault-first trunk slice. Three owner decisions D-1..D-3 open. No epic filed, no ticket filed)
 
 ---
 
@@ -49,6 +49,192 @@
 ### Vault-first product waves
 
 **Not sliced yet.** Press release still TBD. EPIC-001+ reserved for OpenVault custody + Cortex handoff when Mode A runs. EPIC-D01 does not steal that numbering.
+
+**Amended 2026-12-25 (F51-F53): first trunk slice below, Wave H-1.** Item 3 (Cortex as the
+brain, model through OpenVault) is the section 4 success assertion itself, so it takes
+EPIC-001. The press release is still TBD; this slice is for the owner's own use first.
+
+### Wave H-1 - AirGPT is the face, Crew is the inside, Cortex is the brain (AMEND-F51-F53, 2026-12-25)
+
+**Status:** amendment written 2026-12-25 from the owner's request. Framing confirmed by the
+owner in the same message. Three owner decisions below are open. No epic filed, no ticket
+filed by this amendment. AirGPT's rule sends a request to the PRD first; this section is
+that step.
+
+**The owner's words (25 Dec 2026):** "Is tracker perfect and can integrate to airgpt? ...
+claude shim as airgpt driven brain cortex and the whole inside [stack] become crew check all
+improve uiux animations". Confirmed reading: AirGPT is the face, its insides become Crew,
+Cortex is the brain.
+
+#### The problem, in the owner's terms
+
+The owner works across three web pages on the NAS and his laptop: AirGPT for chat, the
+tracker for tasks, Crew for his helpers. Each has its own login, its own address, and its
+own idea of which model answers. He wants one window: AirGPT. He wants to ask it "what is
+late?" and get the tracker's answer, open Crew without leaving it, and know that every answer
+came from Cortex through OpenVault, not from a side door.
+
+#### What the owner has to give
+
+| Item | What he gives | Where it is kept |
+|---|---|---|
+| Tracker | The tracker's three addresses (tailnet name, tailnet IP, LAN) and its API token, typed once | Addresses in `apps_registry.json`; token in OpenVault only, under a named handle |
+| Crew | Crew's three addresses on the NAS | `apps_registry.json` |
+| Brain | A signed-in Claude Code CLI on each machine that runs the shim. No API key | The CLI's own login on that machine. Nothing in git, nothing in OpenVault except the provider row |
+| Customer (later) | Their own model key | OpenVault, as today. Never the owner's shim |
+
+#### What fits with parts we already have
+
+| Need | Existing part | Measured or assumed |
+|---|---|---|
+| A panel that opens an app | `apps_registry.json`, one app per local port, `open` = `browser` or `pane` | Reported in the ticket from AirGPT code; not re-read here (AirGPT repo not reachable from this checkout) |
+| Chat tools in AirGPT | `CHAT_SAFE_TOOLS` list (F50 ledger row names it) | Measured in this PRD's ledger, 2026-08-25; code not re-read |
+| AirGPT talks to Cortex | `cortex_client.py` -> `http://127.0.0.1:8010` | Reported in the ticket; `:8010` matches `TAS/TAS-AIRGPT.md` section on ports and the DMS `.env.example` `CORTEX_URL` (measured) |
+| Tracker read API | `/api/state`, `/api/graph`, `/api/command`, `/api/links`, token required | Reported in the ticket; not re-read |
+| Crew embeddable | Head of `CortexOS/crew/server.py`: mount `build_router` on a `CrewApp` | Reported in the ticket; not re-read |
+| Crew already answers via a Claude shim | `nas/crew-app/deploy.sh` (claude-history) | Reported in the ticket; not re-read |
+| A shim OpenVault can call | DMS `tools/cli_shim/server.py`: OpenAI-compatible `POST /v1/chat/completions`, runs `claude -p`, binds `127.0.0.1`, refuses to start if `ANTHROPIC_API_KEY` is set, says "a customer install leaves this process off and uses OpenVault" | **Measured** (read 2026-12-25 from the DMS base in context, lines 1-16). That Crew's shim is the same code is **assumed** |
+| One model path | Cortex `AGENTS.md` rule 5: OpenVault FreeRoute is the only model path | Reported; not re-read. Agrees with `NETIE.md` section 4 (measured) |
+| Governed writes | Cortex actions are the only write path (Cortex PRD-001 F1, cross-acked in F3 above) | Measured in this PRD |
+
+#### What is missing
+
+1. A **remote app** row in `apps_registry.json`. Today every row is a local port. The tracker
+   and Crew live on the NAS, so a row needs up to three addresses and an auth handle.
+2. A place for the tracker token that is not the registry and not the browser. AirGPT's
+   server must fetch it from OpenVault when it calls the tracker.
+3. An **owner-shim provider** in OpenVault FreeRoute. Today the shim is called directly (DMS
+   `DMS_LLM_DIRECT=1`, `.env.example` lines 33-37, measured; Crew's deploy, reported). Both are
+   side doors around rule 5.
+4. A Crew that asks Cortex instead of its own shim.
+5. A visible "who answered" line in AirGPT and Crew, so the path can be checked on screen.
+
+#### What we refuse to promise
+
+- **"The tracker is perfect."** Nobody has measured it. This slice reads it and changes it
+  only after a yes. It makes no claim about the tracker's own quality.
+- **Writes without a yes.** Add or change shows a card. Nothing is sent until Yes.
+- **The shim for customers.** It is the owner's plan, for his use and tests only. A customer
+  brings a key. A customer build has no owner-shim route at all.
+- **Crew for customers inside AirGPT.** `NETIE.md` says AirGPT is not the internal operator
+  board, and Crew PRD-002 section 3 puts a customer-facing AirGPT merge out of scope. The
+  Crew panel is owner-only until Crew AMEND-F4 step 3 (customer view) exists.
+- **Reach from outside the tailnet or LAN.** No public port, no Funnel. Off the three
+  addresses, the panels say "unreachable".
+- **Speed or smoothness numbers.** No latency or frame-rate claim until a recording measures it.
+
+#### The three items, each with a line a person can check on a screen
+
+**F51 - Tracker inside AirGPT.** Side panel opens the tracker. A chat tool reads it. First
+version is read only: list, search, what is late. Add or change shows a card and waits for a yes.
+
+> **Acceptance:** WHEN the owner clicks Tracker in AirGPT, THE SYSTEM SHALL open the tracker
+> in a side panel beside the chat; WHEN he types "what is late?" the reply SHALL list, by task
+> id, the same late tasks the panel shows; WHEN he types "add a task ..." a card SHALL show the
+> exact change, and the tracker panel SHALL show no change until he presses Yes (No leaves it
+> unchanged).
+
+**F52 - Crew inside AirGPT, as a panel, not a copy.**
+
+> **Acceptance:** WHEN the owner clicks Crew in AirGPT, THE SYSTEM SHALL open the running NAS
+> Crew in the side panel, showing the same chat and board as Crew in a plain browser tab, with
+> the address used (tailnet name, tailnet IP or LAN) in the panel header; WHEN Crew cannot be
+> reached THE SYSTEM SHALL say which of the three addresses it tried; WHEN AirGPT runs with a
+> customer profile there SHALL be no Crew entry.
+
+**Mount or open - compared, recommendation: open the running Crew.**
+
+| | Mount `build_router` on a `CrewApp` inside AirGPT | Open the running Crew in the panel |
+|---|---|---|
+| Fits AirGPT's server | No. AirGPT serves from `clipdrop.py` `ThreadingHTTPServer` (D03 code premise check, measured 2026-08-03). A router needs an ASGI app, so AirGPT would start a second server | Yes. The panel loads a URL |
+| Copies | Imports `CortexOS` into AirGPT: a second Crew with its own memory and routines on the laptop, beside the NAS one. "A second Cortex under any name" (`NETIE.md`) | None. One Crew, on the NAS |
+| Upgrades | Two places | One place |
+| Offline (no tailnet, no LAN) | Works, but with a stale copy | Panel says unreachable |
+| New work | Second server, CortexOS dependency, state sync | Remote registry row, framing header on Crew, owner-only gate |
+
+Mounting is the right way for **Cortex's own** app to host Crew, which is what the docstring
+offers. It is the wrong way for AirGPT. Owner decision D-2 below.
+
+**F53 - Cortex as the brain; the model behind it is Claude through the shim, on the owner's machines only.**
+
+> **Acceptance:** WHEN the owner sends a message in AirGPT chat or in Crew, THE SYSTEM SHALL
+> show under the answer "Cortex - OpenVault route owner-shim"; WHEN OpenVault refuses, the
+> answer SHALL show the refusal and SHALL NOT come from any other path; WHEN the same build
+> runs with a customer profile and no key, the answer SHALL say "add your model key in
+> OpenVault", and OpenVault's route list SHALL not show owner-shim.
+
+Path, per `NETIE.md` section 4: AirGPT or Crew -> Cortex `:8010` -> OpenVault FreeRoute ->
+owner-shim provider (loopback, `claude -p`) -> Cortex -> app. Each owner machine runs its own
+shim on `127.0.0.1`; OpenVault calls only loopback, so no shim port leaves a machine.
+
+#### Epics and tickets, ready to file
+
+Each ticket names its parent epic (F30 no-orphan rule). AirGPT tickets that touch
+`clipdrop.py` run one at a time: parallel writers on that file broke the suite twice (F34, F35).
+
+**EPIC-001 - Cortex is the brain, the model goes through OpenVault (F53)**
+Acceptance: the F53 line above.
+
+| Ticket | Repo | What | Why | Done when |
+|---|---|---|---|---|
+| BRAIN-01 owner-shim provider | `Netie-AI/OpenVault` | Add `owner-shim` to FreeRoute as an OpenAI-compatible provider whose base URL must be loopback. Off unless the owner flag `${OPENVAULT_OWNER_SHIM}` is `1`. No key field | Rule 5: the shim must be a provider inside OpenVault, not a direct call | With the flag on, a FreeRoute call returns `provider: owner-shim`; with it off, or with a non-loopback URL, the route is refused and not listed. Tests use a fake shim, no model call |
+| BRAIN-02 customer guard | `Netie-AI/OpenVault` | A customer profile can never select owner-shim, even with the flag set. Run by a different agent than BRAIN-01 (R-0003) | The shim is the owner's plan; a customer must bring a key | A customer-profile test with the flag on gets "add your model key in OpenVault" and the route list has no owner-shim |
+| BRAIN-03 Cortex route name | `Netie-AI/Cortex` | Check that every Cortex model call goes through OpenVault FreeRoute; close any direct path found; return the route name in the answer envelope | The screen line in F53 needs the route name, and a direct path would make it a lie | A test fails if a Cortex model call skips OpenVault; the answer JSON carries `route` |
+| BRAIN-04 AirGPT shows who answered | `jian-hong/AirGPT` | Under each chat answer, show "Cortex - OpenVault route <name>"; on refusal show the refusal; no fallback path | The owner checks the path on screen, not in logs | Screenshot: owner-shim line under an answer; with OpenVault stopped, a refusal and no answer text |
+| BRAIN-05 Crew asks Cortex | `Netie-AI/Cortex` (`CortexOS/crew`) + `jian-hong/claude-history` (`nas/crew-app/deploy.sh`) | Crew sends chat to Cortex instead of its own shim. The NAS deploy keeps the shim process, called only by OpenVault | "Its insides become Crew, Cortex is the brain": Crew must not be a second model path | Crew chat shows the same F53 line; the deploy has no shim URL in Crew's own env |
+
+**EPIC-002 - Tracker inside AirGPT (F51)**
+Acceptance: the F51 line above.
+
+| Ticket | Repo | What | Why | Done when |
+|---|---|---|---|---|
+| PANEL-01 side panel and remote app row | `jian-hong/AirGPT` | Add a remote row to `apps_registry.json`: up to three addresses tried in order (tailnet name, tailnet IP, LAN), an `auth` handle naming an OpenVault secret, `open: pane`. The loader refuses a row that holds a token, or an address outside the tailnet or LAN. One side panel shell with loading, locked, unreachable states; slide in under 200 ms, none when the system asks for reduced motion, Esc closes | Tracker and Crew live on the NAS; both panels need this. "Improve uiux animations" lands here once, not per panel | Tests refuse a token in the registry and a public address; screen recording shows open and close and each of the three states |
+| TRK-02 token from OpenVault | `jian-hong/AirGPT` + `Netie-AI/OpenVault` | AirGPT's server reads the tracker token from OpenVault by handle at call time and adds it to tracker requests through a GET-only proxy. The browser never holds it. First check how the tracker's own page signs in (assumed: the same token) | The token belongs in OpenVault, never in the registry | The browser's network tab shows no token; with the secret missing the panel says "Tracker locked in OpenVault" |
+| TRK-03 chat tool, read only | `jian-hong/AirGPT` | Add `tracker_read` to `CHAT_SAFE_TOOLS`: list, search, late, via `/api/state`. "Late" means past its due date and not done; field names checked against the real tracker first | The owner asks in chat instead of opening the page | A test over a recorded tracker state returns the same late ids as the panel; the tool cannot call `/api/command` |
+| TRK-04 change card, then yes | `jian-hong/AirGPT` + `Netie-AI/Cortex` | Add or change builds a card with the exact `/api/command` body. Yes sends it as a Cortex action so the ledger records who approved; No sends nothing. If Cortex has no action for an outside HTTP call, add `tracker.command` | Writes wait for a yes; Cortex actions are the only write path (F3) | Screen: card shown, tracker unchanged until Yes; a test proves No sends nothing and Yes writes one ledger row |
+
+**EPIC-003 - Crew inside AirGPT, owner only (F52)**
+Acceptance: the F52 line above.
+
+| Ticket | Repo | What | Why | Done when |
+|---|---|---|---|---|
+| CREW-01 Crew panel | `jian-hong/AirGPT` | A Crew row on PANEL-01 that opens the running NAS Crew; header shows the address used | A panel, not a copy (D-2) | Screenshot: same chat and board as a browser tab, address shown; with Crew stopped, the three tried addresses are listed |
+| CREW-02 Crew allows the panel | `Netie-AI/Cortex` (`CortexOS/crew`) | Crew sends `frame-ancestors` naming only the AirGPT origins and keeps its own sign-in inside the panel | Without it the panel is blocked, or any page could frame Crew | A test checks the header; a page from another origin cannot frame Crew |
+| CREW-03 owner-only entry | `jian-hong/AirGPT` | The Crew entry exists only in the owner profile; a customer build has none | `NETIE.md`: AirGPT is not the internal operator board (D-3) | A customer-profile test finds no Crew row and no Crew route |
+
+#### Order - what can run at the same time
+
+WIP law is two epics in flight. In-flight AirGPT epics were not re-counted for this
+amendment (GitHub not reachable from this checkout); count them before filing. If two are
+already in flight, Wave H-1 waits.
+
+Rule: at most one ticket per repo at a time. AirGPT tickets run in this order: PANEL-01,
+TRK-02, TRK-03, BRAIN-04, TRK-04, then CREW-01, CREW-03.
+
+1. **Together:** EPIC-001 and EPIC-002. PANEL-01 (AirGPT), BRAIN-01 (OpenVault) and BRAIN-03
+   (Cortex) start at the same time: three repos, no shared file.
+2. **Next, together:** TRK-02 (AirGPT; its OpenVault half after BRAIN-01 lands), BRAIN-02
+   (OpenVault, a different agent than BRAIN-01), BRAIN-05 (Cortex and claude-history, after
+   BRAIN-03).
+3. **Then:** TRK-03 (AirGPT). Then BRAIN-04 (AirGPT, needs BRAIN-01 and BRAIN-03). Then TRK-04
+   (AirGPT and Cortex, needs TRK-03 and BRAIN-03).
+4. **EPIC-003 starts when EPIC-002 closes.** CREW-01 (AirGPT) and CREW-02 (Cortex) together.
+   CREW-03 last. EPIC-003 also waits on D-2 and D-3.
+
+Not blocked by any decision: PANEL-01, TRK-02, TRK-03, BRAIN-03. Blocked by D-1: BRAIN-01,
+BRAIN-02, BRAIN-04, BRAIN-05.
+
+#### Owner decisions (three, each with a recommendation)
+
+- **D-1. May OpenVault hold an owner-only shim provider?** Recommend **yes**: loopback only,
+  off by default, refused for any customer profile (BRAIN-01, BRAIN-02). The other choices are
+  Cortex calling the shim directly, which breaks Cortex rule 5, or no Claude behind Cortex at all.
+- **D-2. Crew in AirGPT: mount `build_router`, or open the running Crew?** Recommend **open
+  the running Crew** (table above): no second server, no copy of `CortexOS`, one Crew state.
+- **D-3. `NETIE.md` says AirGPT "is not the internal operator board". Allow an owner-only
+  Crew panel?** Recommend **yes, as a one-line pull request to `NETIE.md`**: "AirGPT may open
+  the running Crew as a panel in the owner profile; it does not host the board." The customer
+  Crew view stays with Crew AMEND-F4 step 3.
 
 ### Wave Demo-0 - RAG workbook cross-compare (AUTHORIZED)
 
@@ -344,6 +530,9 @@ Append only. This table is the PRD's memory - it is how feedback given weeks ago
 | F48 | 2026-08-25 | Founder (merge wave, "route and solve") | Defect/tooling: `.github/workflows/tests.yml` triggers on both push (branches: ["**"]) and pull_request, so every push to a PR branch runs the full windows-latest suite twice. Live proof: runs 32764548500 (event push) and 32764552158 (event pull_request) share SHA e2f1c477. Proposed: narrow push to branches: [master]. | none - **repo-infrastructure exemption** (DOCUMENT_SYSTEM.md Tier 6; same class as #3 REPO-01) | **Fix and close - no epic, no ticket, no amendment.** Premise verified at `tests.yml:16-20` and against the live runs. Executing lane may implement now: push -> branches: [master], keep pull_request and workflow_dispatch, touch nothing else (runner comments, MIN_TESTS floor, exclusions stay). Named consequence, accepted: a branch with no open PR gets no push CI - open a PR or use workflow_dispatch. |
 | F49 | 2026-08-25 | Founder verbatim: "it is layer that connects different agents across claude grok bot and cursor make it becoem cortex crew agent" | The cross-agent connective layer (Claude Code sessions, Grok Bot, Cursor lanes) should become a Cortex crew agent. Founder attributes a mystery full-suite pytest in D:\AirGPT to this layer. | none - **not AirGPT. Cortex-side PRD amendment, NEEDS-YOU.** Cross-row: Cortex PRD-001 F12. | **STOP - no build in any repo.** Not AirGPT: OOS "second orchestrator" stands, and AirGPT is the customer host shell, not the operator estate. Code home exists and is Cortex: `D:\Cortex\CortexOS\crew` (fleet.py, runtime.py, events.py, llm.py, mcp_client.py, store.py; estate service on :8020). No clause in Cortex PRD-001 covers crew agents - that PRD is the governed engine for consumers, crew is operator-lane orchestration; the roster is founder-authored `Internal/Agents/FLEET.md`, a tier agents may not write. Pytest attribution unverified: `CortexOS/crew/*.py` contains no pytest or AirGPT reference - do not treat it as established. R-0015 binds any future design: attach and distill only; a crew agent never launches or drives Grok Bot or Cursor. Founder decides: amend Cortex PRD-001, or place it as Internal/Agents fleet work; until then nothing may be implemented. |
 | F50 | 2026-08-25 | Merge wave: uncommitted WIP found in the working tree, committed on founder instruction to preserve it (R-0008) as `34351026` on `feat/constructor-cortex-sidecar-tools` (pushed) | Branch adds chat/agent tools constructor_ghost, constructor_recommend, auto_caller_pick (new; exposed in CHAT_SAFE_TOOLS) via new cortex_client wrappers (POST /cortex/constructor/ghost and /recommend, mcp_call "auto_caller.pick"), plus a Constructor builtin card in marketplace.py claiming "hosted inside Cortex at /cortex/constructor/"; dms_query predates the commit (Cortex O5 sidecar). Tests 3/3 green but fully mock cortex_client. | none - **PRD amendment, NEEDS-YOU.** Parent-to-be named, not fabricated: the F19-recommended agent-surface PRD (PRD-002, unwritten) or a founder Constructor PRD (absent per Cortex ledger F5). | **Branch stays parked: no PR, no merge, no further commits on it.** Preserving was right (R-0008); shipping is not authorized. Maps to NO open epic - D01 RAG bench, D02 ops-confirm, D03 host hardening, D04 Excel handoff, D05-D08: none owns Constructor-in-AirGPT or an MCP auto-caller chat surface, and F45-F47 already ruled Constructor "not AirGPT". Premise "rides the Cortex sidecar" is false today: grep over D:\Cortex finds no /cortex/constructor/ route and no auto_caller anywhere, so the marketplace card advertises a URL that serves nothing and every tool call degrades to offline - the F45 dead-button class (R-0011), and the 3/3 tests assert the mocked client, not the artifact a customer receives (R-0001). If the founder says YES the shape is engine-first per AGENT_SYSTEM section 4: Cortex endpoint epic first, then AirGPT consumer adoption blocked on it. |
+| F51 | 2026-12-25 | Owner request via crew issue #10 (Netie), routed by a Lane A solution-architect run | **FEATURE.** Verbatim: "Is tracker perfect and can integrate to airgpt?" Tracker inside AirGPT: a side panel that opens the tracker, and a chat tool that reads it. Read only first (list, search, what is late); add or change shows a card and waits for a yes. | **PRD amendment -> new EPIC-002** (Wave H-1, section 5). Tickets PANEL-01, TRK-02, TRK-03, TRK-04 | **Amendment written; owner framing confirmed 2026-12-25; not filed.** Maps to no open epic: D01-D08 are RAG, ops, host, Excel and chunking lanes. Not blocked by an owner decision. "Perfect" is not measured and is not promised. Tracker token goes to OpenVault, never the registry. Registry, API and token facts reported from code in the ticket, not re-read in this checkout. |
+| F52 | 2026-12-25 | Same request | **FEATURE.** "the whole inside [stack] become crew". Crew as a panel inside AirGPT, not a copy. Compared: mount `build_router` on a `CrewApp` in AirGPT vs open the running NAS Crew in the panel. | **PRD amendment -> new EPIC-003** (Wave H-1). Tickets CREW-01, CREW-02, CREW-03. **Owner decisions D-2, D-3** | **Amendment written; not filed.** Recommend opening the running Crew: AirGPT's `ThreadingHTTPServer` cannot mount a router without a second server, and mounting copies `CortexOS` into AirGPT. Owner profile only: `NETIE.md` says AirGPT is not the internal operator board (D-3 asks for a one-line `NETIE.md` PR), and Crew PRD-002 section 3 keeps a customer AirGPT merge out of scope. Starts after EPIC-002 closes (WIP two). Serves Crew PRD-002 AMEND-F4; acks F24 (Control becomes an AirGPT page, never the reverse). |
+| F53 | 2026-12-25 | Same request | **FEATURE.** "claude shim as airgpt driven brain cortex". AirGPT and Crew ask Cortex; the model behind Cortex is Claude through the owner's shim, on the owner's own machines only. | **PRD amendment -> new EPIC-001**, the first slice of this PRD's vault-first trunk (section 4 success assertion). Tickets BRAIN-01..05 across OpenVault, Cortex, AirGPT, claude-history. **Owner decision D-1** | **Amendment written; not filed.** Cortex rule 5 (reported) makes OpenVault FreeRoute the only model path, so the shim becomes an `owner-shim` provider inside OpenVault: loopback only, off by default, refused for customers. Shim shape measured in the DMS copy (`tools/cli_shim/server.py` 1-16: OpenAI-compatible, `127.0.0.1`, refuses `ANTHROPIC_API_KEY`). Today's direct shim calls (DMS `DMS_LLM_DIRECT`, Crew's deploy) are side doors this epic closes for AirGPT and Crew; DMS is not in scope. Customers bring their own key. |
 
 ---
 
