@@ -4,6 +4,7 @@
 what is written here. If a repo doc contradicts this file, this file wins and the repo
 doc is wrong.
 
+Version 1.4 - 2026-12-26 (door 2 is custom engineering agents, not drafting. Founder, same day).
 Version 1.3 - 2026-12-26 (what a customer buys is a changed company, not a tool or a small job. Founder,
 2026-12-25 and 2026-12-26: the old netie.ai/hire page, RM 500 websites and Excel clean-up, kept
 teaching agents the wrong company. It is gone). Version 1.2 - 2026-12-23 (what a customer buys; DMS connects and runs, not only answers. Founder,
@@ -28,12 +29,12 @@ The first line is why it can be trusted. This one is why it gets bought. It has 
 1. **Change the company.** One bundle, set up by our engineers: Netie Crew (the app everybody
    opens), DMS (the company's data), Cortex (the engine), OpenVault (the keys), Deck Engine and
    Meetings. It starts with one department and grows.
-2. **Engineering desk.** (Founder, 2026-12-26. Proposed: nothing sold yet.) A monthly fee for
-   engineering work a firm would otherwise hire for: drawings and 3D models, old code nobody
-   maintains, machine software, tests and documents. Agents draft, a named engineer checks and
-   signs off, and the customer accepts against an agreed sample. It is the way in to door 1.
+2. **Engineering agents.** (Founder, 2026-12-26. Nothing sold yet.) Custom agents built for one
+   engineering team: hard parts, old code nobody maintains, machine software. Lead with a live
+   demo. Every result ships with a report of what was checked, and what the agent cannot read is
+   marked, not guessed. No basic drafting. It is the way in to door 1.
 
-**Netie is not** a freelancer, a website shop, an Excel clean-up service, a data finder, a chatbot
+**Netie is not** a drafting service, a freelancer, a website shop, an Excel clean-up service, a data finder, a chatbot
 or a one-off report. Never quote RM 500 websites, RM 1,500 file jobs or any /hire offer. If a
 filter or a pivot table on one file could do it, it is not the pitch.
 

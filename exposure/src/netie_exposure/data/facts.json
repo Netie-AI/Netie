@@ -184,10 +184,10 @@
       "url": "https://netie.ai/services/"
     },
     {
-      "id": "engineering-desk",
-      "name": "Engineering desk",
-      "line": "Drawings, old code and machine software for a monthly fee. Agents draft, a named engineer checks.",
-      "price": "Quoted after one agreed sample.",
+      "id": "engineering-agents",
+      "name": "Engineering agents",
+      "line": "Custom agents for one engineering team: hard parts, old code, machine software. Every result ships with its checks.",
+      "price": "Quoted after a live demo.",
       "url": "https://netie.ai/services/"
     }
   ],

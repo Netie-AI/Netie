@@ -12,8 +12,9 @@ agents prepare the work, a person approves, then it goes out. It is sold as one 
 good example needs two or more systems, or removes work someone repeats every week. The
 fixed-fee services in `SERVICE-CATALOGUE.md` are how that gets installed at a customer.
 
-Second door, proposed on 2026-12-26 and not sold yet: the engineering desk, a monthly fee for
-drawings, old code and machine software, checked by a named engineer. `NETIE.md` section 1 has
+Second door, decided on 2026-12-26 and not sold yet: engineering agents, built for one team's
+hard parts, old code or machine software. Lead with a live demo. No basic drafting. State a
+measured result with its sample size, never "top-tier accuracy". `NETIE.md` section 1 has
 both doors and the list of what Netie is not. Say none of these: "Excel clean-up", "one-page
 website", "data finder", "hire me", or that a buyer's staff used AI in secret.
 
