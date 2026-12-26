@@ -2,8 +2,8 @@ name: docs-ci
 
 # Gate for the constitution repo: laptop-ASCII, required files, and patched
 # public product tests (constructor node --test, OpenVault routing pytest).
-# GitHub docs-ci on main was green through 8eb2d18. a8e895b failed when
-# sibling tests cloned live HEAD; clones now pin measured SHAs.
+# GitHub docs-ci on main was green through 8eb2d18. Pins landed in #59 / #63 / #81.
+# 2afc700 failed on a private Netie-KB clone; that sibling test skips without a token.
 # Local `make ci` is the same command.
 
 on:
@@ -23,14 +23,14 @@ jobs:
         with:
           node-version: "22"
 
-      # Netie-KB is private. With no NETIE_KB_TOKEN secret the gate still runs and
-      # still fails on the KB clone. This step never skips or passes a check.
+      # Netie-KB is private. With no NETIE_KB_TOKEN the KB sibling test skips.
+      # The rest of the gate still runs.
       - name: Netie-KB read access
         env:
           NETIE_KB_TOKEN: ${{ secrets.NETIE_KB_TOKEN }}
         run: |
           if [ -z "$NETIE_KB_TOKEN" ]; then
-            echo "::warning::Netie-KB not checked: no NETIE_KB_TOKEN secret. The gate fails on that clone."
+            echo "::warning::Netie-KB not checked: no NETIE_KB_TOKEN secret. KB sibling test skips."
           else
             git config --global \
               url."https://x-access-token:${NETIE_KB_TOKEN}@github.com/Netie-AI/Netie-KB".insteadOf \
