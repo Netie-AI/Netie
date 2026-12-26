@@ -8,7 +8,7 @@ from typing import Any
 
 from netie_exposure.claims import assert_clean
 
-KINDS = ("hook", "product", "news", "hire", "invite", "github")
+KINDS = ("hook", "product", "news", "offer", "invite", "github")
 
 
 def _id(kind: str, key: str, day: str) -> str:
@@ -55,7 +55,7 @@ def draft_product(product: dict[str, Any], day: str) -> dict[str, Any]:
         f"GitHub org: https://github.com/Netie-AI"
     )
     if product.get("shipped_installer") is False and product.get("kind") != "oss":
-        text += "\n\nNo installer on the marketing site yet. Waitlist / hire / public GitHub only."
+        text += "\n\nNo installer on the marketing site yet. Waitlist / services / public GitHub only."
     return {
         "id": _id("product", product["id"], day),
         "kind": "product",
@@ -86,23 +86,21 @@ def draft_news(seed: dict[str, Any], product: dict[str, Any], day: str) -> dict[
     }
 
 
-def draft_hire(offer: dict[str, Any], day: str) -> dict[str, Any]:
-    url = offer["url"]
+def draft_offer(offer: dict[str, Any], org: dict[str, Any], day: str) -> dict[str, Any]:
     text = (
-        f"Hire (Penang, scoped work - not a SaaS licence):\n\n"
-        f"{offer['name']}. {offer['price']}.\n"
-        f"Written plan before you pay.\n"
-        f"Brief: {url}\n"
-        f"Catalog: https://netie.ai/hire/catalog.json\n"
-        f"Email: oojianhongg@gmail.com"
+        f"{offer['name']}.\n\n"
+        f"{offer['line']}\n"
+        f"{offer['price']}\n"
+        f"More: {offer['url']}\n"
+        f"Email: {org['contact_email']}"
     )
     return {
-        "id": _id("hire", offer["id"], day),
-        "kind": "hire",
+        "id": _id("offer", offer["id"], day),
+        "kind": "offer",
         "channel": "linkedin",
         "offer_id": offer["id"],
         "text": assert_clean(text),
-        "sources": [url, "https://netie.ai/hire/catalog.json"],
+        "sources": [offer["url"]],
         "status": "draft",
     }
 
@@ -115,7 +113,7 @@ def draft_invite(org: dict[str, Any], day: str) -> dict[str, Any]:
         f"Constructor sketch (no login): {org['constructor_pages']}\n"
         f"Suite: {org['suite']}\n"
         f"GitHub: {org['github']}\n"
-        f"Hire: {org['hire']}\n\n"
+        f"Services: {org['services']}\n\n"
         f"No installer on the site yet. Engine is https://app.netie.ai/cortex . "
         f"Do not invent a constructor hostname."
     )
@@ -176,7 +174,7 @@ def render_queue(
     n: int = 6,
     rotate: int = 0,
 ) -> list[dict[str, Any]]:
-    """Today's mix. rotate walks products/hire so a week is not the same post."""
+    """Today's mix. rotate walks products/offers so a week is not the same post."""
     day = day or date.today().isoformat()
     products = catalog["products"]
     oss = _lead_oss(products, rotate=rotate)
@@ -190,9 +188,9 @@ def render_queue(
         seed = catalog["news_seeds"][rotate % len(catalog["news_seeds"])]
         match = next((p for p in products if p["id"] == seed["relevant_product"]), oss)
         drafts.append(draft_news(seed, match, day))
-    offers = catalog.get("hire_offers") or []
+    offers = catalog.get("offers") or []
     if offers:
-        drafts.append(draft_hire(offers[rotate % len(offers)], day))
+        drafts.append(draft_offer(offers[rotate % len(offers)], catalog["org"], day))
     drafts.append(draft_invite(catalog["org"], day))
     parts = catalog.get("cool_parts") or []
     if parts:

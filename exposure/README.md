@@ -10,7 +10,7 @@ Reddit is discussion with affiliation disclosed. Cortex is the only engine.
 Vanguard watches  ->  Cortex picks the mix  ->  Closer writes the outbox
         |                      |                        |
    GitHub org            claims denylist          you run approve
-   hire catalog          no Suite-film proof      posting stays OFF
+   offers                no Suite-film proof      posting stays OFF
    AI news seeds
 ```
 
@@ -28,7 +28,7 @@ python -m netie_exposure growth --followers 0
 pytest
 ```
 
-`run` is the crew: Vanguard -> Cortex -> LinkedIn/Reddit/GitHub/news/hire/invite
+`run` is the crew: Vanguard -> Cortex -> LinkedIn/Reddit/GitHub/news/offer/invite
 -> Closer -> marketing kit. `queue` is the mix only. Nothing is posted.
 
 Agent prompts: `AGENTS.md` (this folder). Cortex-crew contract: `crew.yaml`.
@@ -37,9 +37,8 @@ Agent prompts: `AGENTS.md` (this folder). Cortex-crew contract: `crew.yaml`.
 
 | Source | Why |
 |--------|-----|
-| `src/netie_exposure/data/facts.json` | frozen products, hire SKUs, cool parts |
+| `src/netie_exposure/data/facts.json` | frozen products, the two offers, cool parts |
 | `https://api.github.com/orgs/Netie-AI` | live stars + descriptions (optional) |
-| `https://netie.ai/hire/catalog.json` | live hire offers (optional) |
 | `crew.yaml` | Cortex-crew contract |
 
 Org profile (paste into GitHub org settings / `.github` README):
@@ -58,7 +57,7 @@ Prompts: `AGENTS.md` (standalone; this pack does not need the private Netie repo
 | reddit | allowlisted sub + affiliation | no |
 | github | org PROFILE.md + Show HN | no |
 | news | HN or seeds, cited URL | no |
-| hire | catalog.json prices only | no |
+| offer | the two doors in `NETIE.md` section 1, no prices | no |
 | invite | waitlist + constructor + suite | no |
 | marketing | combines channels after the crew | no |
 

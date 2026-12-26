@@ -7,12 +7,10 @@
     "blog": "https://netie.ai/page",
     "home": "https://netie.ai/",
     "suite": "https://netie.ai/suite/",
-    "hire": "https://netie.ai/hire/",
-    "hire_catalog": "https://netie.ai/hire/catalog.json",
+    "services": "https://netie.ai/services/",
     "llms": "https://netie.ai/llms.txt",
-    "tagline": "Your AI. Your machine. Everything is open.",
-    "contact_email": "oojianhongg@gmail.com",
-    "whatsapp": "+60165568918",
+    "tagline": "We change how a whole company works with AI agents.",
+    "contact_email": "contact@netie.ai",
     "constructor_pages": "https://netie-ai.github.io/constructor/",
     "engine_url": "https://app.netie.ai/cortex"
   },
@@ -25,7 +23,7 @@
   "mix": {
     "product": 0.30,
     "news": 0.20,
-    "hire": 0.15,
+    "offer": 0.15,
     "github": 0.15,
     "invite": 0.10,
     "hook": 0.10
@@ -177,27 +175,20 @@
       "shipped_installer": false
     }
   ],
-  "hire_offers": [
+  "offers": [
     {
-      "id": "invoice-excel",
-      "name": "Invoices or PDF to Excel",
-      "price": "MYR 1500 after written plan",
-      "url": "https://netie.ai/hire/?scope=invoice-excel#brief",
-      "proof": "https://netie.ai/hire/knowledge/"
+      "id": "change-the-company",
+      "name": "Change the company",
+      "line": "Agents prepare the repeat work, a person approves, then it goes out. One bundle, starting with one department.",
+      "price": "Every phase is quoted in writing.",
+      "url": "https://netie.ai/services/"
     },
     {
-      "id": "excel-cleanup",
-      "name": "Messy Excel cleanup",
-      "price": "MYR 1500 after written plan",
-      "url": "https://netie.ai/hire/?scope=excel-cleanup#brief",
-      "proof": "https://netie.ai/hire/trace/"
-    },
-    {
-      "id": "website",
-      "name": "One-page business website",
-      "price": "MYR 500",
-      "url": "https://netie.ai/hire/",
-      "proof": "https://netie.ai/asa/"
+      "id": "engineering-desk",
+      "name": "Engineering desk",
+      "line": "Drawings, old code and machine software for a monthly fee. Agents draft, a named engineer checks.",
+      "price": "Quoted after one agreed sample.",
+      "url": "https://netie.ai/services/"
     }
   ],
   "cool_parts": [
@@ -218,12 +209,6 @@
       "title": "Cassandra does not place trades",
       "url": "https://github.com/Netie-AI/Cassandra",
       "why": "Research report + Crash Risk Score. The trade is always human."
-    },
-    {
-      "id": "hire-plan-first",
-      "title": "Written plan before pay",
-      "url": "https://netie.ai/hire/",
-      "why": "Penang scoped work. Three published SKUs. No invented prices."
     }
   ],
   "news_seeds": [

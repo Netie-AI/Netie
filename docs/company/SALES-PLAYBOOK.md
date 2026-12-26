@@ -7,10 +7,15 @@ This page says who Netie sells to, how a lead is qualified, which pipeline stage
 
 ## 0. What we sell, in one line
 
-Netie connects the systems a company already has, lets staff ask and act across them
-through AI, and replaces the Excel files people keep by hand. A good example needs two or
-more systems, or removes work someone repeats every week. The fixed-fee services in
-`SERVICE-CATALOGUE.md` are how that gets installed at a customer.
+Netie is an AI consulting company that changes how a whole company works with AI agents:
+agents prepare the work, a person approves, then it goes out. It is sold as one bundle. A
+good example needs two or more systems, or removes work someone repeats every week. The
+fixed-fee services in `SERVICE-CATALOGUE.md` are how that gets installed at a customer.
+
+Second door, proposed on 2026-12-26 and not sold yet: the engineering desk, a monthly fee for
+drawings, old code and machine software, checked by a named engineer. `NETIE.md` section 1 has
+both doors and the list of what Netie is not. Say none of these: "Excel clean-up", "one-page
+website", "data finder", "hire me", or that a buyer's staff used AI in secret.
 
 ## 1. Who we sell to
 

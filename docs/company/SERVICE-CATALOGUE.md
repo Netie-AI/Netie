@@ -73,7 +73,7 @@ No service price is published, and this page states none. Not legal advice: a co
 
 ## The rates page
 
-`app/rates/` in the landing repo is not a service price sheet. It lists product subscription tiers in USD: individual Basic, Pro and Ultra; team display, Ultra and Giga; and a per-seat line. It says the usage base rate is not published and checkout is not wired: waitlist or contact only. It points to a separate MYR catalogue for scoped hire work at `/hire/`. The amounts are in `lib/rates.ts`. They are not copied here: prices change, and they are not service fees.
+`app/rates/` in the landing repo is not a service price sheet. It lists product subscription tiers in USD: individual Basic, Pro and Ultra; team display, Ultra and Giga; and a per-seat line. It says the usage base rate is not published and checkout is not wired: waitlist or contact only. The old MYR catalogue for small jobs at `/hire/` was removed on 2026-12-26 and must not be quoted. The amounts are in `lib/rates.ts`. They are not copied here: prices change, and they are not service fees.
 
 ## Delivery phase and product per service
 

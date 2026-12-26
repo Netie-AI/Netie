@@ -45,14 +45,6 @@ def fetch_github_org(login: str = "Netie-AI") -> dict[str, Any] | None:
         return None
 
 
-def fetch_hire_catalog(url: str) -> dict[str, Any] | None:
-    try:
-        payload = _get_json(url)
-        return payload if isinstance(payload, dict) else None
-    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError):
-        return None
-
-
 def merge_catalog(
     facts: dict[str, Any] | None = None,
     *,
@@ -66,7 +58,6 @@ def merge_catalog(
         return catalog
 
     gh = fetch_github_org(catalog["org"]["login"])
-    hire = fetch_hire_catalog(catalog["org"]["hire_catalog"])
     if gh:
         catalog["live"] = True
         org = gh["org"]
@@ -94,8 +85,6 @@ def merge_catalog(
             }
             for r in sorted(gh["repos"], key=lambda x: (-x.get("stargazers_count", 0), x["name"]))
         ]
-    if hire and "offers" in hire:
-        catalog["hire_offers_live"] = hire["offers"]
     return catalog
 
 

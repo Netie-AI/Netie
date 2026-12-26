@@ -11,4 +11,4 @@ description: Build a short slide outline or deck from facts already in STATUS or
 4. Do not paste Stripe keys, passwords, or NRIC on a slide.
 5. Export markdown frames first. Convert to pptx/docx only when asked.
 
-Proof slides may show: netie.ai/hire, /hire/ops, /hire/knowledge, /hire/trace, /aim.
+Proof slides may show: netie.ai/services and netie.ai/work. Films there use made-up companies, so label them. The old /hire pages are gone.

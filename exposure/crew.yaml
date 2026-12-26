@@ -21,7 +21,7 @@ pattern:
 
 roles:
   vanguard:
-    watches: [github_org, hire_catalog, growth, ai_news]
+    watches: [github_org, growth, ai_news]
     publishes: false
   cortex:
     decides: mix
@@ -44,14 +44,14 @@ roles:
   news:
     source: cassandra_shaped
     publishes: false
-  hire:
-    source: https://netie.ai/hire/catalog.json
+  offer:
+    source: https://netie.ai/services/
     publishes: false
   invite:
     source: https://netie.ai/
     publishes: false
   marketing:
-    combines: [linkedin, reddit, github, news, hire, invite]
+    combines: [linkedin, reddit, github, news, offer, invite]
     after: closer
     publishes: false
 
