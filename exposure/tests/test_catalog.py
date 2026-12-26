@@ -7,7 +7,7 @@ def test_facts_have_org_and_offers() -> None:
     facts = load_facts()
     assert facts["org"]["login"] == "Netie-AI"
     assert facts["growth"]["linkedin_followers_target"] == 100000
-    assert [o["id"] for o in facts["offers"]] == ["change-the-company", "engineering-desk"]
+    assert [o["id"] for o in facts["offers"]] == ["change-the-company", "engineering-agents"]
     assert product_by_id(facts, "openhbm")["github"].endswith("OpenHBM")
 
 
