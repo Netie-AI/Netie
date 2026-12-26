@@ -53,8 +53,8 @@ def linkedin_payload(draft: dict[str, Any]) -> dict[str, str]:
     tags = ["#OpenSource", "#NetieAI"]
     if draft.get("product_id") == "openhbm":
         tags.append("#RISCV")
-    elif draft.get("kind") == "hire":
-        tags.append("#Penang")
+    elif draft.get("kind") == "offer":
+        tags.append("#AIConsulting")
     else:
         tags.append("#AI")
     return {
@@ -97,7 +97,7 @@ def github_profile_markdown(catalog: dict[str, Any]) -> str:
         "",
         f"- Site: {org['home']}",
         f"- Suite: {org['suite']}",
-        f"- Hire: {org['hire']}",
+        f"- Services: {org['services']}",
         f"- Constructor: {org['constructor_pages']}",
         f"- Contact: {org['contact_email']}",
         "",

@@ -8,11 +8,11 @@ description: Talk to a paying or about-to-pay customer on Truelancer Workstream,
 ## Rules
 
 1. Answer the thing they just asked. Then one next step.
-2. Keep payment and files on the platform (Truelancer Workstream, Stripe hire page). Refuse off-platform deposits.
+2. Keep payment and files on the platform (the platform the customer came from). Refuse off-platform deposits.
 3. Do not promise a panel, API, or screenshot you cannot open.
 4. If scope grew, say so in one sentence and ask for a written change request.
 5. Plaintext. Real URLs. No Google redirect wrappers.
-6. Sign as Jian Hong Oo, Penang, https://netie.ai/hire/
+6. Sign as Netie, contact@netie.ai. Say what Netie is from `NETIE.md` section 1. Never offer small website or Excel jobs.
 
 ## Never
 

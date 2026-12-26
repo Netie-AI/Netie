@@ -15,7 +15,7 @@ def test_catalog_offline(capsys) -> None:
     out = capsys.readouterr().out
     assert "Netie.AI" in out
     assert "OpenHBM" in out
-    assert "MYR 1500" in out
+    assert "Engineering desk" in out
 
 
 def test_refuse_cli(capsys) -> None:

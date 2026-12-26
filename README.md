@@ -2,8 +2,8 @@
 
 Netie builds the layer that makes AI accountable enough to run a business on: every answer
 carries its evidence, every write goes through a gate, and the system refuses rather than
-guesses. For a customer, that means one place that connects the systems they already have, lets
-staff ask and act across them through AI, and replaces the spreadsheets kept by hand. We do not sell intelligence. We sell output you can put in front of an auditor.
+guesses. For a customer, Netie is an AI consulting company that changes how the whole company
+works with AI agents, sold as one bundle (`NETIE.md` section 1). We do not sell intelligence. We sell output you can put in front of an auditor.
 
 This repo is the constitution (`NETIE.md`), the portable contracts product repos import
 (`netie/`, `scripts/`), and the ecosystem lane that takes permissive open-source projects

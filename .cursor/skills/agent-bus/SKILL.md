@@ -11,7 +11,7 @@ Netie already forbids a sixth file type. The bus is:
 |---|---|---|
 | Now / next | `STATUS.md` | Every agent, every session |
 | Skill catalog | `.cursor/AGENTS.md` + `.cursor/skills/*/SKILL.md` | Distill after a method works |
-| Job log | `docs/side-hustle/truelancer.md` | Hustle lane only |
+| Job log | `docs/side-hustle/truelancer.md` | Closed 2026-12-26, history only |
 
 ## How agents see each other
 

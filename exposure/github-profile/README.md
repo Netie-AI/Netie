@@ -8,10 +8,9 @@ Building the foundational infrastructure for the next era of digital and physica
 |---|---|
 | Site | https://netie.ai/ |
 | Suite (Vanguard / Cortex / Closer) | https://netie.ai/suite/ |
-| Hire (Penang, written plan first) | https://netie.ai/hire/ |
-| Machine catalog | https://netie.ai/hire/catalog.json |
+| Services | https://netie.ai/services/ |
 | Constructor sketch | https://netie-ai.github.io/constructor/ |
-| Contact | oojianhongg@gmail.com |
+| Contact | contact@netie.ai |
 
 ## Public repos (star these)
 
@@ -32,6 +31,6 @@ Laptop apps (AirGPT, Space, Cortex crew, Pointer) are described on https://netie
 
 The Exposure pack (this estate, folder `exposure/`) drafts LinkedIn / Reddit / GitHub copy from this org and refuses fake followers, bought stars, and scraping. Cortex is the engine. Social posting stays off until a human approves. Extract to a public `Netie-AI/exposure` repo when the founder says the README can stand alone.
 
-## Hire
+## Work with us
 
-Invoice-to-Excel and Excel cleanup: MYR 1500 after written plan. One-page site: MYR 500. Prices from the live catalog only. Do not invent SKUs.
+Netie is an AI consulting company that changes how a whole company works with AI agents. Every phase is quoted in writing. See https://netie.ai/services/

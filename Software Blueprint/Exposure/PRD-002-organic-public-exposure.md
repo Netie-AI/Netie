@@ -13,13 +13,13 @@
 ### One public crew. Real posts. No fake followers.
 
 **Netie Exposure is the open-source Cortex crew that turns the GitHub org, the product
-site, Hire, and AI news into channel-ready drafts - LinkedIn, Reddit, and GitHub - and
+site, the two offers, and AI news into channel-ready drafts - LinkedIn, Reddit, and GitHub - and
 refuses anything that manufactures audience.**
 
 The org already has the raw material: [github.com/Netie-AI](https://github.com/Netie-AI)
 (profile: "Building the foundational infrastructure for the next era of digital and
 physical interaction."), [netie.ai](https://netie.ai/) (AirGPT, Space, Cortex, Suite),
-[netie.ai/hire](https://netie.ai/hire/) (Penang scoped work), Cassandra (AI news
+[netie.ai/services](https://netie.ai/services/) (AI consulting), Cassandra (AI news
 sentiment), OpenHBM (23 stars), Constructor, OpenVault. What it does not have is a
 repeatable, honest distribution loop.
 
@@ -53,7 +53,7 @@ the dashboard holds. Cadence is one approved post per channel per day unless you
 it. The honest path is years of public work, not a week of automation.
 
 **What is the source of truth for "our products"?**
-The GitHub org profile and public repos, plus `netie.ai` / `netie.ai/hire/catalog.json`,
+The GitHub org profile and public repos, plus `netie.ai` / `netie.ai/services/`,
 plus the frozen facts file in the pack. Live fetch overlays stars and descriptions. If
 a claim is not in those sources, it does not go in a post.
 
@@ -63,7 +63,7 @@ is a film, not a named-client case study. The pack strips that class of claim.
 
 **How does this combine with Cortex-crew?**
 `exposure/crew.yaml` is the crew contract: Vanguard / Cortex / Closer plus channel
-specialists (linkedin, reddit, github, news, hire, invite). Constructor's default graph
+specialists (linkedin, reddit, github, news, offer, invite). Constructor's default graph
 is connector -> ontology -> insight -> foundry -> app. Exposure is that graph for
 distribution. Cortex remains the only engine.
 

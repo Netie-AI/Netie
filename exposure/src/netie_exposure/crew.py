@@ -14,7 +14,7 @@ ROLES = (
     "reddit",
     "github",
     "news",
-    "hire",
+    "offer",
     "invite",
     "marketing",
 )

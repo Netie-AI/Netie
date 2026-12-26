@@ -4,7 +4,9 @@
 what is written here. If a repo doc contradicts this file, this file wins and the repo
 doc is wrong.
 
-Version 1.2 - 2026-12-23 (what a customer buys; DMS connects and runs, not only answers. Founder,
+Version 1.3 - 2026-12-26 (what a customer buys is a changed company, not a tool or a small job. Founder,
+2026-12-25 and 2026-12-26: the old netie.ai/hire page, RM 500 websites and Excel clean-up, kept
+teaching agents the wrong company. It is gone). Version 1.2 - 2026-12-23 (what a customer buys; DMS connects and runs, not only answers. Founder,
 2026-12-23: an ask-only framing reads as a data finder and does not sell). Version 1.1 - 2026-10-05 (adds the adoption lane, DR-0002, proposed). Version 1.0 - 2026-08-01.
 Amend by pull request with a stated reason, never in passing.
 
@@ -18,11 +20,22 @@ Amend by pull request with a stated reason, never in passing.
 
 What a customer buys, in their words:
 
-> Netie connects the systems a company already has, lets staff ask and act across them
-> through AI, and replaces the spreadsheets people keep by hand.
+> Netie is an AI consulting company. We change how a whole company works with AI agents:
+> agents prepare the work, a person approves, then it goes out.
 
-Connect, ask, run. The first line is why it can be trusted. This one is why it gets bought.
-If a filter or a pivot table on one file could do it, it is not the pitch.
+The first line is why it can be trusted. This one is why it gets bought. It has two doors:
+
+1. **Change the company.** One bundle, set up by our engineers: Netie Crew (the app everybody
+   opens), DMS (the company's data), Cortex (the engine), OpenVault (the keys), Deck Engine and
+   Meetings. It starts with one department and grows.
+2. **Engineering desk.** (Founder, 2026-12-26. Proposed: nothing sold yet.) A monthly fee for
+   engineering work a firm would otherwise hire for: drawings and 3D models, old code nobody
+   maintains, machine software, tests and documents. Agents draft, a named engineer checks and
+   signs off, and the customer accepts against an agreed sample. It is the way in to door 1.
+
+**Netie is not** a freelancer, a website shop, an Excel clean-up service, a data finder, a chatbot
+or a one-off report. Never quote RM 500 websites, RM 1,500 file jobs or any /hire offer. If a
+filter or a pivot table on one file could do it, it is not the pitch.
 
 We are not competing on intelligence. Intelligence is bought. We compete on **whether
 you can put the output in front of an auditor.**

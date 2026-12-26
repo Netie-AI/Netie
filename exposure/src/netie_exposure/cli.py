@@ -41,7 +41,7 @@ def cmd_catalog(args: argparse.Namespace) -> int:
     org = catalog["org"]
     print(f"{org['name']}  {org['github']}")
     print(org["description"])
-    print(f"home: {org['home']}  hire: {org['hire']}")
+    print(f"home: {org['home']}  services: {org['services']}")
     print(f"live_fetch: {catalog.get('live')}  github_stars_total: {catalog.get('github_stars_total')}")
     print("\nProducts")
     for p in catalog["products"]:
@@ -49,8 +49,8 @@ def cmd_catalog(args: argparse.Namespace) -> int:
         star_s = f"  stars={stars}" if stars is not None else ""
         gh = p.get("github") or "-"
         print(f"- {p['name']}: {p['url']}  github={gh}{star_s}")
-    print("\nHire")
-    for o in catalog["hire_offers"]:
+    print("\nOffers")
+    for o in catalog["offers"]:
         print(f"- {o['name']}: {o['price']}  {o['url']}")
     return 0
 
@@ -300,7 +300,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub = p.add_subparsers(dest="cmd", required=True)
 
-    c = sub.add_parser("catalog", help="print org + products + hire offers")
+    c = sub.add_parser("catalog", help="print org + products + offers")
     c.add_argument("--offline", action="store_true", help="facts.json only, no GitHub/hire fetch")
     c.add_argument("--json", action="store_true")
     c.set_defaults(func=cmd_catalog)
@@ -324,7 +324,7 @@ def build_parser() -> argparse.ArgumentParser:
     n = sub.add_parser("run", help="execute Vanguard -> Cortex -> channels -> Closer + marketing")
     n.add_argument("--offline", action="store_true")
     n.add_argument("--day", help="YYYY-MM-DD (default: today)")
-    n.add_argument("--rotate", type=int, default=0, help="walk products/hire so days differ")
+    n.add_argument("--rotate", type=int, default=0, help="walk products/offers so days differ")
     n.add_argument("--outbox", default=str(DEFAULT_OUTBOX))
     n.add_argument("--request", help="optional user request to run through refusals")
     n.set_defaults(func=cmd_run)

@@ -3,11 +3,11 @@ from __future__ import annotations
 from netie_exposure.catalog import load_facts, merge_catalog, product_by_id
 
 
-def test_facts_have_org_and_hire() -> None:
+def test_facts_have_org_and_offers() -> None:
     facts = load_facts()
     assert facts["org"]["login"] == "Netie-AI"
     assert facts["growth"]["linkedin_followers_target"] == 100000
-    assert len(facts["hire_offers"]) >= 3
+    assert [o["id"] for o in facts["offers"]] == ["change-the-company", "engineering-desk"]
     assert product_by_id(facts, "openhbm")["github"].endswith("OpenHBM")
 
 
