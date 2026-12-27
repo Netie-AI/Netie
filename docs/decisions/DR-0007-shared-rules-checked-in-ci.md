@@ -35,9 +35,10 @@ another written rule for something a check can enforce.
 1. Canonical file in this repo: `rules/SHARED_RULES.md` (the shared rules file). Do not
    edit a copy to "improve" it. DMS and Cortex keep identical copies at the same relative
    path.
-2. This is not a seventh governed file type. It is the shared slice of agent law.
-   `CLAUDE.md` and `AGENTS.md` point at it. Repo-local hard rules stay in that repo's
-   `CLAUDE.md`.
+2. This is not a seventh governed file type. The six files remain `CLAUDE.md`,
+   `docs/ACTIVE.md`, `STATUS.md`, `CHANGELOG.md`, `PARKING_LOT.md` and `BUGS.md`.
+   `rules/SHARED_RULES.md` is reference law that `CLAUDE.md` points at. Repo-local hard
+   rules stay in that repo's `CLAUDE.md`.
 3. Enforcer for rule 2 (and the guard half of rule 1): `python3 scripts/bug_log.py check`.
    Exit 1 on a line that is not the `BUGS.md` format, or on `[fixed: path]` whose path is
    not a file in the repo. A cause with three open lines, or one that came back, prints a
@@ -50,6 +51,10 @@ another written rule for something a check can enforce.
    lesson becomes a type, lint rule or test before it becomes another written rule. Do not
    add another written rule for something a check can enforce. Keep the shared rules file
    identical across repos.
+7. Generated CLAUDE.md / AGENTS.md / README.md / `.cursor/rules/netie-system.mdc` blocks
+   are compared with `scripts/netie_init.py` by `python3 scripts/rule_drift.py`. Report
+   only. Public remotes, no private credentials. Do not re-stamp another repo until
+   dms#1142, Cortex#627 and netie-control#30 are decided.
 
 ## Consequences
 
@@ -61,5 +66,7 @@ Identical copies are the contract until a later DR adds a hash check across remo
 
 ## Confirmation
 
-`scripts/test_bug_log.py` and `scripts/test_agent_docs.py`, run by `make ci`. `make ci` and
-`.github/workflows/docs-ci.yml` both run `python3 scripts/bug_log.py check`.
+`scripts/test_bug_log.py`, `scripts/test_agent_docs.py` and `scripts/test_rule_drift.py`,
+run by `make ci`. `make ci` and `.github/workflows/docs-ci.yml` both run
+`python3 scripts/bug_log.py check`. Network drift report:
+`python3 scripts/rule_drift.py` via `.github/workflows/rule-drift.yml` (not `make ci`).

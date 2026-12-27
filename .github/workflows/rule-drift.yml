@@ -1,0 +1,23 @@
+name: rule-drift
+
+# Report only. Compares public product CLAUDE.md / AGENTS.md / README.md /
+# .cursor/rules/netie-system.mdc with scripts/netie_init.py. Never writes a
+# product repo. Private remotes are skipped (no credentials). Re-stamp waits
+# on dms#1142, Cortex#627 and netie-control#30.
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Report generated-rule drift (public remotes)
+        run: python3 scripts/rule_drift.py

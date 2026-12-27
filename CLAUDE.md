@@ -39,6 +39,7 @@ Each names its enforcer. "None" means it is a wish, not a control.
 make ci                                    # compile + docs gate + every scripts/test_*.py
 python3 scripts/bug_log.py                 # bugs by cause, and which cause is due
 python3 scripts/bug_log.py check           # fail on a lying BUGS.md line; warn on a due cause
+python3 scripts/rule_drift.py              # report generated-rule drift on public remotes; never writes
 python3 scripts/ecosystem.py validate      # catalog gate
 python3 scripts/ecosystem.py render        # rewrite ecosystem/ECOSYSTEM.md
 python3 scripts/ecosystem.py drift         # network: re-hash every upstream license
@@ -157,6 +158,12 @@ for the shared file:
 
 A new lesson becomes a type, lint rule or test before it becomes another written rule.
 Do not add another written rule for something a check can enforce.
+
+`rules/SHARED_RULES.md` is reference law that `CLAUDE.md` points at, not a seventh governed file.
+The six files stay `CLAUDE.md`, `docs/ACTIVE.md`, `STATUS.md`, `CHANGELOG.md`,
+`PARKING_LOT.md`, `BUGS.md`. Do not re-stamp another repo's generated block until
+dms#1142, Cortex#627 and netie-control#30 are decided. Drift vs `scripts/netie_init.py`
+is `python3 scripts/rule_drift.py` (report only, public remotes).
 
 ## Completion
 

@@ -42,6 +42,7 @@ class AgentDocTests(unittest.TestCase):
             "short index naming the check",
             "type, lint rule or test",
             "Do not add another written rule for something a check can enforce",
+            "not a seventh governed file",
         ):
             self.assertIn(needle, text, needle)
 
