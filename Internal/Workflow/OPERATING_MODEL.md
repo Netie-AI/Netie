@@ -36,7 +36,7 @@ None of this was carelessness. It is what happens when every session invents a f
 
 Everything else is one of:
 - **generated** (a script writes it; never hand-edit),
-- **reference** (a stable explainer under `docs/`; if it has a date in the body it is not reference, it is history), or
+- **reference** (a stable explainer under `docs/`; if it has a date in the body it is not reference, it is history). `rules/SHARED_RULES.md` is also reference: law that `CLAUDE.md` points at, not a seventh governed file type.
 - **archived** (`docs/bin/`; kept for provenance, never read for truth).
 
 ### Consequences, stated so nobody has to re-derive them

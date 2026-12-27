@@ -27,13 +27,19 @@ Each names its enforcer. "None" means it is a wish, not a control.
 10. **Say what is measured and what is assumed.** Enforcer: none. Review it.
 11. **Log it, then fix the cause (DR-0005).** A bug outside your task is one line in `BUGS.md`.
     Three with one cause, or one that came back, is one fix at the root. Enforcer for the
-    lines: `scripts/test_bug_log.py`. For the habit: none.
+    lines: `python3 scripts/bug_log.py check` via `make ci` (and `scripts/test_bug_log.py`).
+    For the habit: none.
+12. **Shared rules (DR-0007).** Estate-wide rules in `rules/SHARED_RULES.md`. Keep that
+    shared rules file identical; do not edit a copy to "improve" it. Enforcer for the
+    checkable lines: `python3 scripts/bug_log.py check`. The rest: review.
 
 ## Commands
 
 ```
 make ci                                    # compile + docs gate + every scripts/test_*.py
 python3 scripts/bug_log.py                 # bugs by cause, and which cause is due
+python3 scripts/bug_log.py check           # fail on a lying BUGS.md line; warn on a due cause
+python3 scripts/rule_drift.py              # report generated-rule drift on public remotes; never writes
 python3 scripts/ecosystem.py validate      # catalog gate
 python3 scripts/ecosystem.py render        # rewrite ecosystem/ECOSYSTEM.md
 python3 scripts/ecosystem.py drift         # network: re-hash every upstream license
@@ -44,8 +50,9 @@ python3 scripts/ecosystem.py rebrand SLUG DIR --overlay   # cut stage 1 from a p
 ## Map
 
 `NETIE.md` what we are. `README.md` front door. `STATUS.md` state. `TAS/ESTATE-GAP.md`
-distance to analogues. `ecosystem/` catalog, generated table, overlays. `docs/decisions/`
-DRs. `docs/patches/` sibling-repo patches. `scripts/` portable contracts and gates.
+distance to analogues. `rules/SHARED_RULES.md` estate-wide agent rules. `ecosystem/` catalog,
+generated table, overlays. `docs/decisions/` DRs. `docs/patches/` sibling-repo patches.
+`scripts/` portable contracts and gates.
 
 Read this before any edit. This file does not amend `NETIE.md`. A change to a product boundary is a pull request against `NETIE.md` with a stated reason.
 
@@ -130,9 +137,34 @@ Do not `uv add` this package into Cortex.
 
 make ci
 
-That is `python3 -m compileall -q scripts netie` and `python3 scripts/check_docs.py` (required files, laptop-ASCII, every `scripts/test_*.py`).
+That is `python3 -m compileall -q scripts netie`, `python3 scripts/check_docs.py` (required files, laptop-ASCII, every `scripts/test_*.py`), and `python3 scripts/bug_log.py check`.
 
 Laptop-ASCII in corpus text: `-`, `->`, straight quotes. No em dash, en dash, or curly quotes.
+
+## Shared rules in another repo
+
+Copy `rules/SHARED_RULES.md` identically. Point `AGENTS.md` and `CLAUDE.md` at it. Copy
+`scripts/bug_log.py` and run `python3 scripts/bug_log.py check` in CI (a list entry that
+is not the canonical form, or a `[fixed:]` path that is not a non-empty code or config
+file inside the repo, fails; three open lines with one cause warn and do not fail).
+
+Each repo keeps a short index naming the check that enforces each rule. This repo's index
+for the shared file:
+
+| Rule | Check |
+|---|---|
+| 1, 2 | `python3 scripts/bug_log.py check` |
+| 9 (keys in git) | `scripts/secrets_scan.py` via `scripts/test_secrets_scan.py` |
+| 3-8 | none yet |
+
+A new lesson becomes a type, lint rule or test before it becomes another written rule.
+Do not add another written rule for something a check can enforce.
+
+`rules/SHARED_RULES.md` is reference law that `CLAUDE.md` points at, not a seventh governed file.
+The six files stay `CLAUDE.md`, `docs/ACTIVE.md`, `STATUS.md`, `CHANGELOG.md`,
+`PARKING_LOT.md`, `BUGS.md`. Do not re-stamp another repo's generated block until
+dms#1142, Cortex#627 and netie-control#30 are decided. Drift vs `scripts/netie_init.py`
+is `python3 scripts/rule_drift.py` (report only, public remotes).
 
 ## Completion
 

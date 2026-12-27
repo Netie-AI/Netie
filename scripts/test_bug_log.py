@@ -4,11 +4,12 @@
 from __future__ import annotations
 
 import io
+import os
 import subprocess
 import sys
 import tempfile
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -53,16 +54,169 @@ class BugLogTests(unittest.TestCase):
             bugs, bad = parse(line(1, state="fixed: tests/test_a.py"))
             self.assertEqual(len(check(repo, bugs, bad)), 1)
             (repo / "tests").mkdir()
-            (repo / "tests" / "test_a.py").write_text("", encoding="utf-8")
+            target = repo / "tests" / "test_a.py"
+            target.write_text("", encoding="utf-8")
+            rows = check(repo, bugs, bad)
+            self.assertEqual(len(rows), 1)
+            self.assertIn("is empty", rows[0])
+            target.write_text("def test_a():\n    return 1\n", encoding="utf-8")
             self.assertEqual(check(repo, bugs, bad), [])
 
     def test_check_fails_on_a_broken_line_and_not_on_open_work(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "BUGS.md"
             path.write_text("\n".join(line(n) for n in (1, 2, 3)), encoding="utf-8")
-            self.assertEqual(self.run_cli("--repo", tmp, "check")[0], 0)
+            err = io.StringIO()
+            with redirect_stderr(err):
+                code, out = self.run_cli("--repo", tmp, "check")
+            self.assertEqual(code, 0)
+            self.assertIn("WARNING: FIX THE CAUSE NOW  empty-input: 3 open with one cause", err.getvalue())
+            self.assertEqual(out, "ok 3 lines\n")
             path.write_text("- [open] the export is broken\n", encoding="utf-8")
             self.assertEqual(self.run_cli("--repo", tmp, "check")[0], 1)
+
+    def test_check_fails_when_the_named_guard_is_missing(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            (repo / "BUGS.md").write_text(
+                line(1, state="fixed: tests/test_a.py") + "\n", encoding="utf-8"
+            )
+            self.assertEqual(self.run_cli("--repo", tmp, "check")[0], 1)
+            (repo / "tests").mkdir()
+            (repo / "tests" / "test_a.py").write_text("def test_a():\n    return 1\n", encoding="utf-8")
+            self.assertEqual(self.run_cli("--repo", tmp, "check")[0], 0)
+
+    def test_fixed_path_node_accepts_a_defined_function(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            (repo / "tests").mkdir()
+            (repo / "tests" / "test_a.py").write_text(
+                "def _other_tests_do_not_pause_the_clock():\n    return 1\n",
+                encoding="utf-8",
+            )
+            bugs, bad = parse(
+                line(1, state="fixed: tests/test_a.py::_other_tests_do_not_pause_the_clock")
+            )
+            self.assertEqual(check(repo, bugs, bad), [])
+
+    def test_fixed_path_node_fails_when_the_function_is_missing(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            (repo / "tests").mkdir()
+            (repo / "tests" / "test_a.py").write_text(
+                "def test_something_else():\n    return 1\n", encoding="utf-8"
+            )
+            bugs, bad = parse(
+                line(1, state="fixed: tests/test_a.py::_other_tests_do_not_pause_the_clock")
+            )
+            rows = check(repo, bugs, bad)
+            self.assertEqual(len(rows), 1)
+            self.assertIn("has no _other_tests_do_not_pause_the_clock", rows[0])
+            self.assertIn("Define that test or function", rows[0])
+
+    def test_list_entries_include_indent_and_star_bullets(self) -> None:
+        indented = "  " + line(1)
+        bugs, bad = parse(indented)
+        self.assertEqual((len(bugs), bad), (1, []))
+        star = "* not a canonical bug line\n"
+        bugs, bad = parse(star)
+        self.assertEqual(bugs, [])
+        self.assertEqual(len(bad), 1)
+        self.assertIn("is a list entry that is not", bad[0])
+        self.assertIn("or write it as prose", bad[0])
+        prose = "# heading\nA sentence about bugs.\n"
+        self.assertEqual(parse(prose), ([], []))
+        fenced = "```\n- [#412] ...\n* also inside the fence\n```\n"
+        self.assertEqual(parse(fenced), ([], []))
+
+    def test_fixed_guard_must_stay_inside_the_repo(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            repo = root / "repo"
+            repo.mkdir()
+            (repo / "tests").mkdir()
+            (repo / "tests" / "test_a.py").write_text("def test_a():\n    return 1\n", encoding="utf-8")
+            outside = root / "outside.py"
+            outside.write_text("def test_a():\n    return 1\n", encoding="utf-8")
+            abs_rows = check(repo, parse(line(1, state=f"fixed: {outside}"))[0], [])
+            self.assertTrue(abs_rows)
+            self.assertIn("must stay inside the repo", abs_rows[0])
+            self.assertIn("no absolute path, no ..", abs_rows[0])
+            parent_rows = check(repo, parse(line(1, state="fixed: ../outside.py"))[0], [])
+            self.assertTrue(parent_rows)
+            self.assertIn("must stay inside the repo", parent_rows[0])
+            link = repo / "tests" / "test_link.py"
+            link.symlink_to(outside)
+            link_rows = check(repo, parse(line(1, state="fixed: tests/test_link.py"))[0], [])
+            self.assertTrue(link_rows)
+            self.assertIn("resolves outside the repo", link_rows[0])
+
+    def test_fixed_readme_is_not_a_guard(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            (repo / "README.md").write_text("# hi\n", encoding="utf-8")
+            rows = check(repo, parse(line(1, state="fixed: README.md"))[0], [])
+            self.assertEqual(len(rows), 1)
+            self.assertIn("is documentation, not a code or config check", rows[0])
+            self.assertIn("not a .md or .txt file", rows[0])
+
+    def test_fixed_accepts_real_ci_checks(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            (repo / ".importlinter").write_text("[importlinter]\nroot_packages = dms\n", encoding="utf-8")
+            (repo / "scripts" / "windows").mkdir(parents=True)
+            (repo / "scripts" / "secrets_scan.py").write_text("def main():\n    return 0\n", encoding="utf-8")
+            (repo / "scripts" / "windows" / "Test-GetDmsDbPassword.ps1").write_text(
+                "param()\nGet-ChildItem\n", encoding="utf-8"
+            )
+            for rel in (
+                ".importlinter",
+                "scripts/secrets_scan.py",
+                "scripts/windows/Test-GetDmsDbPassword.ps1",
+            ):
+                self.assertEqual(
+                    check(repo, parse(line(1, state=f"fixed: {rel}"))[0], []),
+                    [],
+                    rel,
+                )
+
+    def test_check_resolves_a_backslash_guard_on_linux(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            (repo / "tests").mkdir()
+            (repo / "tests" / "test_a.py").write_text("def test_a():\n    return 1\n", encoding="utf-8")
+            (repo / "BUGS.md").write_text(
+                line(1, state=r"fixed: tests\test_a.py") + "\n", encoding="utf-8"
+            )
+            self.assertEqual(self.run_cli("--repo", tmp, "check")[0], 0)
+
+    def test_ci_runs_check_and_the_seed_has_no_laptop_path(self) -> None:
+        root = HERE.parent
+        make = (root / "Makefile").read_text(encoding="utf-8")
+        workflow = (root / ".github/workflows/docs-ci.yml").read_text(encoding="utf-8")
+        self.assertIn("python3 scripts/bug_log.py check", make)
+        self.assertIn("python3 scripts/bug_log.py check", workflow)
+        self.assertNotIn("D:\\", SEEDS["BUGS.md"])
+        self.assertNotIn("D:\\", (root / "BUGS.md").read_text(encoding="utf-8"))
+        self.assertIn("python3 scripts/bug_log.py --repo .", SEEDS["BUGS.md"])
+
+    def test_check_emits_a_github_warning_on_ci(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "BUGS.md"
+            path.write_text("\n".join(line(n) for n in (1, 2, 3)), encoding="utf-8")
+            err = io.StringIO()
+            old = os.environ.get("GITHUB_ACTIONS")
+            os.environ["GITHUB_ACTIONS"] = "true"
+            try:
+                with redirect_stderr(err):
+                    code, out = self.run_cli("--repo", tmp, "check")
+            finally:
+                if old is None:
+                    os.environ.pop("GITHUB_ACTIONS", None)
+                else:
+                    os.environ["GITHUB_ACTIONS"] = old
+            self.assertEqual((code, out), (0, "ok 3 lines\n"))
+            self.assertIn("::warning file=BUGS.md,title=bug log::", err.getvalue())
 
     def test_seed_is_valid_and_add_reports_the_third(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

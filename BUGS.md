@@ -10,5 +10,5 @@ three open lines, or one that came back, becomes one GitHub issue and one fix at
 ```
 
 No security holes, keys or customer data here. Keep fixed lines: they show a cause coming back.
-What is due: `python D:\Netie\scripts\bug_log.py --repo .`
+What is due: `python3 scripts/bug_log.py --repo .`
 - [open] 2026-12-27 scripts/test_sibling_patches.py:921 | missing-secret-reads-as-bug | KB clone without a token fails as a broken patch, should say the token is missing (PR 82)

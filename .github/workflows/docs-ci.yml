@@ -57,6 +57,7 @@ jobs:
         run: |
           python3 -m compileall -q scripts netie
           python3 scripts/check_docs.py
+          python3 scripts/bug_log.py check
 
       - name: Forget Netie-KB deploy key
         if: always()

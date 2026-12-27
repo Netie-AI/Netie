@@ -8,7 +8,7 @@
 
 - **Product map (DR-0006, accepted):** sell one bundle to companies; personal edition later; founder's own tools never sold. 0 paying customers. Next gate is G0, the paperwork to sign and invoice.
 - **Running in preview on the founder's server:** Crew, DMS, Deck Engine, Meetings. **Public demo:** drawing reader at `drawings.netie.ai`, for review only, measured on 24 made-up sheets.
-- **Bug log (DR-0005, accepted):** `BUGS.md` in each product repo.
+- **Bug log (DR-0005, accepted):** `BUGS.md` in each product repo. Shared rules (DR-0007, proposed): `rules/SHARED_RULES.md` is reference, not a seventh file; `make ci` runs `python3 scripts/bug_log.py check`; `python3 scripts/rule_drift.py` reports stamp drift on public remotes.
 - GitHub `docs-ci` on `main` was green through `8eb2d18`. `a8e895b` through `1a0a40d` failed ~28s (real): sibling clones hit live HEAD that drifted past the patches. Tests and `apply_product_patches.py` pin the SHAs the patches were re-cut on (2026-11-12): constructor `bfc7d3b`, OpenVault `3ba51cd`, Cortex `304bf84`, dms `ebe65cc`, Pointer `b42b98d`, control `93959c6`, KB `10356e5`. Live HEAD 2026-10-30: constructor `bfc7d3b`, OpenVault `3ba51cd`, Cortex `2deb09c`, dms `1411323`, Pointer `b42b98d`, control `93959c6` (KB still `10356e5`). Push 403. Do not claim those patches apply on live HEAD.
 - DR-0002 is on main (**proposed**): `ecosystem/catalog.json` 21 upstreams, 13 stage 1 overlays. Overlay replay byte-identical on 3 upstreams. Nothing sellable yet. n8n / Dify / Open WebUI / NadirClaw / Routerly not forkable. OpenWork `ee/` stripped.
 - `README.md` / `AGENTS.md` / `CLAUDE.md` bind agents to `NETIE.md`. Crew wrap stays **3/10**. HT1 not done. Score stays **2/10**. C2/MIN_TESTS stand.
