@@ -11,7 +11,7 @@ Operations, finance and delivery leaders at companies of 500 people or more in S
 
 ## The product portfolio
 
-From DR-0006 (proposed). Services below are how a customer buys; this is what they end up using.
+From DR-0006 (accepted). Services below are how a customer buys; this is what they end up using.
 
 | Group | What is in it | Sold? |
 |---|---|---|

@@ -1,12 +1,12 @@
 # STATUS - Netie constitution repo
 
-**Updated:** 2026-12-27 · **Open:** DR-0006 and `NETIE.md` 1.5 (who each product is for), proposed, waiting for the founder.
+**Updated:** 2026-12-27 · `NETIE.md` 1.5 and DR-0006 (who each product is for) accepted by the founder.
 
 **Local gate:** `make ci` (same as GitHub `docs-ci`). `make drift` is network, not ci.
 
 ## Now
 
-- **Product map (DR-0006, proposed):** sell one bundle to companies; personal edition later; founder's own tools never sold. 0 paying customers. Next gate is G0, the paperwork to sign and invoice.
+- **Product map (DR-0006, accepted):** sell one bundle to companies; personal edition later; founder's own tools never sold. 0 paying customers. Next gate is G0, the paperwork to sign and invoice.
 - **Running in preview on the founder's server:** Crew, DMS, Deck Engine, Meetings. **Public demo:** drawing reader at `drawings.netie.ai`, for review only, measured on 24 made-up sheets.
 - **Bug log (DR-0005, accepted):** `BUGS.md` in each product repo.
 - GitHub `docs-ci` on `main` was green through `8eb2d18`. `a8e895b` through `1a0a40d` failed ~28s (real): sibling clones hit live HEAD that drifted past the patches. Tests and `apply_product_patches.py` pin the SHAs the patches were re-cut on (2026-11-12): constructor `bfc7d3b`, OpenVault `3ba51cd`, Cortex `304bf84`, dms `ebe65cc`, Pointer `b42b98d`, control `93959c6`, KB `10356e5`. Live HEAD 2026-10-30: constructor `bfc7d3b`, OpenVault `3ba51cd`, Cortex `2deb09c`, dms `1411323`, Pointer `b42b98d`, control `93959c6` (KB still `10356e5`). Push 403. Do not claim those patches apply on live HEAD.
@@ -19,7 +19,7 @@
 
 ## Next (founder clicks)
 
-1. Revoke leaked keys. 2. Contents write on product remotes + env URLs, then boot a new agent. 3. Accept or change DR-0006. 4. Private Netie-AI repos for first forks (freeide, freeroute, airgpt) and grant write. 5. Unresolved names in `ecosystem/ECOSYSTEM.md`. Handbook site: enable Pages (build type: Actions), custom domain `wiki.netie.ai`, DNS CNAME `wiki` -> `netie-ai.github.io`. Before any live outbound send: sender identity, mailbox and domain, and the sender's right to sell (`docs/company/SIMULATIONS.md` gaps 10 to 12).
+1. Revoke leaked keys. 2. Contents write on product remotes + env URLs, then boot a new agent. 3. Private Netie-AI repos for first forks (freeide, freeroute, airgpt) and grant write. 4. Unresolved names in `ecosystem/ECOSYSTEM.md`. Handbook site: enable Pages (build type: Actions), custom domain `wiki.netie.ai`, DNS CNAME `wiki` -> `netie-ai.github.io`. Before any live outbound send: sender identity, mailbox and domain, and the sender's right to sell (`docs/company/SIMULATIONS.md` gaps 10 to 12).
 
 ## Later
 

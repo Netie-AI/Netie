@@ -96,7 +96,7 @@ App           answer with sources, or a refusal
 
 ## Products
 
-Who each one is for (DR-0006, proposed):
+Who each one is for (DR-0006, accepted):
 
 | Group | What is in it | Sold? |
 |---|---|---|

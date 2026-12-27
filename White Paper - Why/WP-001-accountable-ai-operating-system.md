@@ -26,7 +26,7 @@ That is a different market from "tokens per second" and a different market from 
 
 Netie sells that layer as a changed company, not as a tool: AI agents prepare the work, a person approves, the figures show their rows. It starts with one job in one department, not with a cloud, a swarm, or a serving engine.
 
-### Who each product is for (DR-0006, proposed 2026-12-27)
+### Who each product is for (DR-0006, accepted 2026-12-27)
 
 | Group | What is in it | Sold? |
 |---|---|---|

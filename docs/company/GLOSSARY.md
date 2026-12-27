@@ -26,7 +26,7 @@ This page gives one plain meaning for each term used in the handbook, the produc
 | Contract (`cortex-contract`) | The pinned wire models between DMS and Cortex, installed as a wheel. | `dms/docs/DEPLOY.md` |
 | Control | The board view of Crew, not a separate product. | `NETIE.md` s3 |
 | Crew | Cortex-Crew, the app that gives a company a team of AI helpers, one job each. In preview, no customer yet. | `NETIE.md` s3 |
-| Founder's own tools | Owner Console, home page, butler, Tracker, Planner. Personal, never sold as they stand. | DR-0006 (proposed) |
+| Founder's own tools | Owner Console, home page, butler, Tracker, Planner. Personal, never sold as they stand. | DR-0006 (accepted) |
 | Custody | Where keys live and who may use them; plane 2. | `NETIE.md` s2 |
 | Cyber Essentials | Singapore CSA mark: a desktop assessment of your self-assessment, covering AI and cloud. | C |
 | Data intermediary | Singapore term for a party handling a client's personal data; needs a written contract. | C |

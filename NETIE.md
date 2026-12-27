@@ -4,7 +4,7 @@
 what is written here. If a repo doc contradicts this file, this file wins and the repo
 doc is wrong.
 
-Version 1.5 - 2026-12-27, proposed (says who each product is for and which one is sold first, DR-0006.
+Version 1.5 - 2026-12-27 (says who each product is for and which one is sold first, DR-0006.
 Reason: this file never said it, so personal tools kept being drawn as products).
 Version 1.4 - 2026-12-26 (door 2 is custom engineering agents, not drafting. Founder, same day).
 Version 1.3 - 2026-12-26 (what a customer buys is a changed company, not a tool or a small job. Founder,
@@ -87,7 +87,7 @@ Each product gets one sentence for what it is, and one for what it is **not**. T
 sentence is the load-bearing one, because scope creep in this estate has always taken the
 form of one product quietly growing a second product's organ.
 
-### Who each product is for (DR-0006, proposed)
+### Who each product is for (DR-0006, accepted)
 
 | Group | What is in it | Sold? |
 |---|---|---|
