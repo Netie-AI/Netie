@@ -1,6 +1,6 @@
 # STATUS - Netie constitution repo
 
-**Updated:** 2026-12-27 · `NETIE.md` 1.5 and DR-0006 accepted. **PR:** [#82](https://github.com/Netie-AI/Netie/pull/82) on `b9f1579` (#91).
+**Updated:** 2026-12-27 · `NETIE.md` 1.5 and DR-0006 accepted. **PR:** [#82](https://github.com/Netie-AI/Netie/pull/82) on `9f69c6b` (#93).
 
 **Local gate:** `make ci` (same as GitHub `docs-ci`). `make drift` is network, not ci.
 
