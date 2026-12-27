@@ -41,11 +41,11 @@ class AgentDocTests(unittest.TestCase):
             "python3 scripts/bug_log.py check",
             "short index naming the check",
             "type, lint rule or test",
-            "Do not add a prose memory file",
+            "Do not add another written rule for something a check can enforce",
         ):
             self.assertIn(needle, text, needle)
 
-    def test_shared_rules_file_is_the_founder_wording(self) -> None:
+    def test_shared_rules_file_keeps_its_text(self) -> None:
         text = (ROOT / "rules/SHARED_RULES.md").read_text(encoding="utf-8")
         self.assertTrue(text.startswith("# Netie shared rules\n"))
         self.assertIn("Every repo follows these rules, and CI checks the ones a machine can check.", text)

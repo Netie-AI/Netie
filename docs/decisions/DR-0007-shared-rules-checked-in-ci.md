@@ -15,9 +15,10 @@ in this repo (DR-0005) but the documented command is a Windows laptop path, whic
 not run on Linux CI, and CI never invokes `check`.
 
 On 2026-12-27 the founder asked for one shared rules file, copied identically into DMS and
-Cortex in parallel, and for CI to enforce what a machine can check. He then said an agent's
-memory should be the codebase itself (types, lint rules, tests), not more prose memory
-files.
+Cortex in parallel, and for CI to enforce what a machine can check. Netie Lead drafted
+`rules/SHARED_RULES.md` from that request. He then said an agent's memory should be the
+codebase itself (types, lint rules, tests). Session handoff checkpoints stay; do not add
+another written rule for something a check can enforce.
 
 ## Considered Options
 
@@ -31,8 +32,9 @@ files.
 
 ## Decision Outcome
 
-1. Canonical file in this repo: `rules/SHARED_RULES.md`. Wording is the founder's. Do not
-   edit it to "improve" it. DMS and Cortex keep identical copies at the same relative path.
+1. Canonical file in this repo: `rules/SHARED_RULES.md` (the shared rules file). Do not
+   edit a copy to "improve" it. DMS and Cortex keep identical copies at the same relative
+   path.
 2. This is not a seventh governed file type. It is the shared slice of agent law.
    `CLAUDE.md` and `AGENTS.md` point at it. Repo-local hard rules stay in that repo's
    `CLAUDE.md`.
@@ -46,7 +48,8 @@ files.
    shared file or in the documented check command.
 6. Each repo keeps a short index naming the check that enforces each shared rule. A new
    lesson becomes a type, lint rule or test before it becomes another written rule. Do not
-   add a prose memory file. `rules/SHARED_RULES.md` stays the founder's wording.
+   add another written rule for something a check can enforce. Keep the shared rules file
+   identical across repos.
 
 ## Consequences
 

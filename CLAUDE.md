@@ -29,9 +29,9 @@ Each names its enforcer. "None" means it is a wish, not a control.
     Three with one cause, or one that came back, is one fix at the root. Enforcer for the
     lines: `python3 scripts/bug_log.py check` via `make ci` (and `scripts/test_bug_log.py`).
     For the habit: none.
-12. **Shared rules (DR-0007).** Estate-wide rules in `rules/SHARED_RULES.md`. Wording is
-    canonical; do not edit a copy to "improve" it. Enforcer for the checkable lines:
-    `python3 scripts/bug_log.py check`. The rest: review.
+12. **Shared rules (DR-0007).** Estate-wide rules in `rules/SHARED_RULES.md`. Keep that
+    shared rules file identical; do not edit a copy to "improve" it. Enforcer for the
+    checkable lines: `python3 scripts/bug_log.py check`. The rest: review.
 
 ## Commands
 
@@ -156,7 +156,7 @@ for the shared file:
 | 3-8 | none yet |
 
 A new lesson becomes a type, lint rule or test before it becomes another written rule.
-Memory is the codebase. Do not add a prose memory file.
+Do not add another written rule for something a check can enforce.
 
 ## Completion
 
