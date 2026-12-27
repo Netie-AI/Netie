@@ -240,7 +240,7 @@ class PatternGateTests(unittest.TestCase):
         for note in ("  # noqa: BLE001 - the cache may be down", "  # noqa: BLE001, S110 the cache may be down",
                      "  # the cache may be down  # noqa: BLE001", "  # noqa: S110 - the cache may be down",
                      "  # noqa: BLE001\n        # the cache may be down", "  # noqa: BLE001 - \u7f13\u5b58\u4e0d\u53ef\u7528",
-                     "  # noqa: BLE001 - why: CONNECT-ASK-05 needs it", "  # noqa: BLE001 - HTTP-only cookie", "  # noqa: BLE001 - \u7f13\u5b58 \u4e0d\u53ef\u7528"):  # fmt: skip
+                     "  # noqa: BLE001 - why: CONNECT-ASK-05 needs it", "  # noqa: BLE001 - HTTP-only cookie", "  # noqa: BLE001 - unknown type: skip", "  # noqa: BLE001 - \u7f13\u5b58 \u4e0d\u53ef\u7528"):  # fmt: skip
             with self.subTest(note):
                 code, out = self.gate({"app/a.py": CLEAN}, {"app/a.py": CLEAN + blind(1, note)})
                 self.assertEqual(code, 0, out)
@@ -321,6 +321,16 @@ class PatternGateTests(unittest.TestCase):
                 code, out = self.gate({"app/a.py": old, "app/b.py": other}, after)
                 self.assertEqual(code, 0, out)
         self.assertEqual(self.size(long_function(104), long_function(110).replace("big", "new"))[0], 0)
+
+    def test_two_old_giants_with_one_name_stop_nobody(self) -> None:
+        def branch(size: int) -> str:
+            return "".join("    " + row + "\n" for row in long_function(size).splitlines() if row)
+
+        for sizes in ((400, 150), (150, 400)):
+            with self.subTest(sizes):
+                text = "if x:\n" + branch(sizes[0]) + "else:\n" + branch(sizes[1])
+                code, out = self.size(text, "y = 1\n" + text)
+                self.assertEqual(code, 0, out)
 
     def test_five_general_errors_by_name_pass(self) -> None:
         named = HANDLER.format(note="", body="        pass\n")

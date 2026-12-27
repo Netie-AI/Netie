@@ -16,8 +16,8 @@ warning or a critical with `exc_info`, on any logger. An exit that says all is w
 PLR0915, a new giant. A function that had 100 statements or fewer, or did not exist, may not end
 at 110 or more. An old giant may grow by 100 in one go and its growth is printed, because a fix
 often has to land inside one. Under a new name it is still the old giant, so splitting, moving
-and renaming pass. The routes in a router count on their own, a plain function inside another one
-is part of it.
+and renaming pass, as long as it does not more than double what it was over. The routes in a
+router count on their own, a plain function inside another one is part of it.
 
 `global` is counted and printed, and stops nobody.
 
@@ -71,7 +71,7 @@ GENERAL = {
 NOQA = re.compile(r"#\s*noqa(?P<codes>\s*:\s*[A-Z]+[0-9]*(?:[\s,]+[A-Z]+[0-9]+)*)?", re.IGNORECASE)
 #: Comments for tools. They are not a reason.
 FOR_TOOLS = re.compile(
-    r"\b(?:type|ty|mypy|pyright|fmt|yapf|isort|ruff|flake8|pylint):\s*[\w-]+(?:\[[^\]]*\]|[=:]\s*\S+)?"
+    r"\b(?:(?:type|ty):\s*ignore|(?:mypy|pyright|fmt|yapf|isort|ruff|flake8|pylint):\s*[\w-]+)(?:\[[^\]]*\]|[=:]\s*\S+)?"
     r"|pragma:\s*no\s*(?:cover|branch)|noinspection\s+\w+|nosec(?:\s+B\d+)*|nosemgrep\S*",
     re.IGNORECASE,
 )
@@ -416,7 +416,10 @@ def judge(repo: Path, base: str, head: str, paths: list[str], skip: list[str], b
         for s in new_quiet:
             print(f"  {s.place} {QUIET}")
 
-    was_over, now_over = ({(s.path, s.name): s.over for s in side if s.code == SIZE} for side in (before, after))
+    # Where two giants share a name, the larger one stands for it.
+    was_over, now_over = (
+        {(s.path, s.name): s.over for s in sorted(side, key=lambda s: s.over) if s.code == SIZE} for side in (before, after)
+    )
     grown = [(s, s.over - was_over[s.path, s.name]) for s in after if s.over > was_over.get((s.path, s.name), s.over)]
     giants = [s for s, more in grown if more > MAX_GROWTH and s.state != "excused"]
     # What old giants gave up. A giant with a new name may take that place, and grow like an old one.
