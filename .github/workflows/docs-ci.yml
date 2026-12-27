@@ -23,6 +23,12 @@ jobs:
         with:
           node-version: "22"
 
+      # scripts/test_pattern_gate.py needs this exact version (RUFF_VERSION in the gate).
+      - name: ruff for the pattern gate
+        run: |
+          uv tool install ruff==0.17.6
+          uv tool dir --bin >> "$GITHUB_PATH"
+
       # Netie-KB is private. Prefer read-only SSH deploy key NETIE_KB_DEPLOY_KEY.
       # NETIE_KB_TOKEN remains a fallback. With neither secret the gate still
       # runs and still fails on the KB clone. This step never skips or
