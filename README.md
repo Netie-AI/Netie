@@ -55,6 +55,7 @@ Product repos use the contracts with `uv add git+https://github.com/Netie-AI/Net
 |---|---|
 | What we are and what we refuse to build | `NETIE.md` |
 | Rules for agents working in this repo | `CLAUDE.md` (`AGENTS.md` points to it) |
+| Shared rules every Netie repo follows | `rules/SHARED_RULES.md` (how another repo picks them up: `CLAUDE.md`) |
 | What is true right now | `STATUS.md` |
 | How far each product is from its analogue | `TAS/ESTATE-GAP.md` |
 | Why adopt-and-rebrand | `docs/decisions/DR-0002-adopt-and-rebrand-permissive-upstreams.md` |

@@ -15,6 +15,7 @@ A line in BUGS.md:
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import sys
 from collections import defaultdict
@@ -73,10 +74,20 @@ def check(repo: Path, bugs: list[dict[str, str]], problems: list[str]) -> list[s
     out = list(problems)
     for bug in bugs:
         if bug["state"].startswith("fixed: "):
-            guard = bug["state"].removeprefix("fixed: ")
+            guard = bug["state"].removeprefix("fixed: ").replace("\\", "/")
             if not (repo / guard).is_file():
                 out.append(f"{bug['place']} says fixed, but its guard {guard} does not exist")
     return out
+
+
+def warn_due(bugs: list[dict[str, str]]) -> None:
+    """Print due causes as a warning. Never a non-zero exit."""
+    on_ci = os.environ.get("GITHUB_ACTIONS") == "true"
+    for cause, why in sorted(due(bugs).items()):
+        msg = f"FIX THE CAUSE NOW  {cause}: {why}"
+        print(f"WARNING: {msg}", file=sys.stderr)
+        if on_ci:
+            print(f"::warning file=BUGS.md,title=bug log::{msg}", file=sys.stderr)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -108,6 +119,7 @@ def main(argv: list[str] | None = None) -> int:
     bugs, problems = parse(text)
     if args.cmd == "check":
         bad = check(args.repo, bugs, problems)
+        warn_due(bugs)
         print("\n".join(bad) if bad else f"ok {len(bugs)} lines")
         return 1 if bad else 0
 

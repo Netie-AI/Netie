@@ -27,13 +27,18 @@ Each names its enforcer. "None" means it is a wish, not a control.
 10. **Say what is measured and what is assumed.** Enforcer: none. Review it.
 11. **Log it, then fix the cause (DR-0005).** A bug outside your task is one line in `BUGS.md`.
     Three with one cause, or one that came back, is one fix at the root. Enforcer for the
-    lines: `scripts/test_bug_log.py`. For the habit: none.
+    lines: `python3 scripts/bug_log.py check` via `make ci` (and `scripts/test_bug_log.py`).
+    For the habit: none.
+12. **Shared rules (DR-0007).** Estate-wide rules in `rules/SHARED_RULES.md`. Wording is
+    canonical; do not edit a copy to "improve" it. Enforcer for the checkable lines:
+    `python3 scripts/bug_log.py check`. The rest: review.
 
 ## Commands
 
 ```
 make ci                                    # compile + docs gate + every scripts/test_*.py
 python3 scripts/bug_log.py                 # bugs by cause, and which cause is due
+python3 scripts/bug_log.py check           # fail on a lying BUGS.md line; warn on a due cause
 python3 scripts/ecosystem.py validate      # catalog gate
 python3 scripts/ecosystem.py render        # rewrite ecosystem/ECOSYSTEM.md
 python3 scripts/ecosystem.py drift         # network: re-hash every upstream license
@@ -44,8 +49,9 @@ python3 scripts/ecosystem.py rebrand SLUG DIR --overlay   # cut stage 1 from a p
 ## Map
 
 `NETIE.md` what we are. `README.md` front door. `STATUS.md` state. `TAS/ESTATE-GAP.md`
-distance to analogues. `ecosystem/` catalog, generated table, overlays. `docs/decisions/`
-DRs. `docs/patches/` sibling-repo patches. `scripts/` portable contracts and gates.
+distance to analogues. `rules/SHARED_RULES.md` estate-wide agent rules. `ecosystem/` catalog,
+generated table, overlays. `docs/decisions/` DRs. `docs/patches/` sibling-repo patches.
+`scripts/` portable contracts and gates.
 
 Read this before any edit. This file does not amend `NETIE.md`. A change to a product boundary is a pull request against `NETIE.md` with a stated reason.
 
@@ -130,9 +136,16 @@ Do not `uv add` this package into Cortex.
 
 make ci
 
-That is `python3 -m compileall -q scripts netie` and `python3 scripts/check_docs.py` (required files, laptop-ASCII, every `scripts/test_*.py`).
+That is `python3 -m compileall -q scripts netie`, `python3 scripts/check_docs.py` (required files, laptop-ASCII, every `scripts/test_*.py`), and `python3 scripts/bug_log.py check`.
 
 Laptop-ASCII in corpus text: `-`, `->`, straight quotes. No em dash, en dash, or curly quotes.
+
+## Shared rules in another repo
+
+Copy `rules/SHARED_RULES.md` identically (do not edit). Point that repo's `AGENTS.md` and
+`CLAUDE.md` at it. Copy `scripts/bug_log.py` and run `python3 scripts/bug_log.py check` in
+that repo's CI. A malformed `BUGS.md` line or a `[fixed: ...]` guard that is not a file
+fails the job. A cause with three open lines prints a warning and does not fail.
 
 ## Completion
 

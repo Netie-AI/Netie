@@ -16,6 +16,7 @@ class AgentDocTests(unittest.TestCase):
         self.assertLessEqual(len(lines), 12)
         self.assertIn("CLAUDE.md", text)
         self.assertIn("NETIE.md", text)
+        self.assertIn("rules/SHARED_RULES.md", text)
         self.assertIn("NETIE.md` wins", text)
         self.assertIn("Do not vendor", text)
         self.assertIn("make ci", text)
@@ -35,8 +36,19 @@ class AgentDocTests(unittest.TestCase):
             "does not mean removing copyright",
             "make ci",
             "two epics",
+            "rules/SHARED_RULES.md",
+            "Shared rules in another repo",
+            "python3 scripts/bug_log.py check",
         ):
             self.assertIn(needle, text, needle)
+
+    def test_shared_rules_file_is_the_founder_wording(self) -> None:
+        text = (ROOT / "rules/SHARED_RULES.md").read_text(encoding="utf-8")
+        self.assertTrue(text.startswith("# Netie shared rules\n"))
+        self.assertIn("Every repo follows these rules, and CI checks the ones a machine can check.", text)
+        self.assertIn("Never weaken a gate, skip a test or loosen an assertion to get green.", text)
+        self.assertIn("These repos are public. No secrets, keys, customer data, private hosts", text)
+        self.assertNotIn("D:\\", text)
 
     def test_readme_matches_this_repo(self) -> None:
         text = (ROOT / "README.md").read_text(encoding="utf-8")

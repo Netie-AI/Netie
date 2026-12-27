@@ -243,7 +243,7 @@ three open lines, or one that came back, becomes one GitHub issue and one fix at
 ```
 
 No security holes, keys or customer data here. Keep fixed lines: they show a cause coming back.
-What is due: `python D:\\Netie\\scripts\\bug_log.py --repo .`
+What is due: `python3 scripts/bug_log.py --repo .`
 
 """,
     ".gitattributes": "BUGS.md merge=union\n",

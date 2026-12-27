@@ -5,6 +5,7 @@ compile:
 	python3 -m compileall -q scripts netie
 ci: compile
 	python3 scripts/check_docs.py
+	python3 scripts/bug_log.py check
 # Network: re-hash every upstream license. Not part of ci, so an upstream outage cannot block a merge.
 drift:
 	python3 scripts/ecosystem.py drift
