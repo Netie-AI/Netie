@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""pattern_gate - a pull request may not add more of a bad pattern than it takes away.
+"""pattern_gate - says when a pull request adds more of a bad pattern than it takes away.
 
     python3 -I scripts/pattern_gate.py --base HEAD^1 --head HEAD packages apps
 
@@ -37,6 +37,7 @@ follows a name for `Exception` only inside its own file, reads only files that e
 counts no statements outside functions.
 
 Exit 0 is a pass, 1 is a pattern that grew, 2 means the gate could not judge. 2 is not a pass.
+With --advise it says the same things as advice, marks the lines as warnings, and always exits 0.
 """
 
 from __future__ import annotations
@@ -347,11 +348,11 @@ def added_lines(repo: Path, base: str, head: str, path: str) -> set[int]:
     return lines
 
 
-def say(site: Site, text: str) -> None:
+def say(site: Site, text: str, advise: bool) -> None:
     print(f"{site.place} {site.code}: {text}")
     if os.environ.get("GITHUB_ACTIONS") == "true":
         esc = str.maketrans({"%": "%25", ",": "%2C", ":": "%3A"})
-        print(f"::error file={site.place.rpartition(':')[0].translate(esc)},line={site.line}::{site.code}: {text.replace('%', '%25')}")
+        print(f"::{'warning' if advise else 'error'} file={site.place.rpartition(':')[0].translate(esc)},line={site.line}::{site.code}: {text.replace('%', '%25')}")
 
 
 def told(body: str) -> int:
@@ -360,7 +361,10 @@ def told(body: str) -> int:
     return max((int(n) for n, why in EXCUSES.findall(seen) if words(re.sub(r"<[^>]*>?", " ", why)) >= 2), default=0)
 
 
-def judge(repo: Path, base: str, head: str, paths: list[str], skip: list[str], body: str) -> int:
+def judge(
+    repo: Path, base: str, head: str, paths: list[str], skip: list[str], body: str, advise: bool = False
+) -> int:
+    stops = "ADVICE" if advise else "STOP"
     for path in paths:
         if not git(repo, "ls-tree", head, "--", path) and not git(repo, "ls-tree", base, "--", path):
             raise CannotJudge(f"there is no {path} in either commit")
@@ -404,13 +408,13 @@ def judge(repo: Path, base: str, head: str, paths: list[str], skip: list[str], b
     new_quiet = [s for s in quiet[1] if (s.path, s.line) in fresh]
     if len(quiet[1]) > len(quiet[0]):
         stop = True
-        print(f"STOP {QUIET} grew by {len(quiet[1]) - len(quiet[0])}:")
+        print(f"{stops} {QUIET} grew by {len(quiet[1]) - len(quiet[0])}:")
         for s in new_quiet or quiet[1]:
             if s.state == "bare":
-                say(s, f"the excuse gives no reason. Write it in words: # noqa: {QUIET} - ...")
+                say(s, f"the excuse gives no reason. Write it in words: # noqa: {QUIET} - ...", advise)
             else:
                 say(s, "catches every error and nobody hears about it. Name the error you expect, let it reach the "
-                       f"caller, or use log.exception(...). If it is right, say why: # noqa: {QUIET} - ...")  # fmt: skip
+                       f"caller, or use log.exception(...). If it is right, say why: # noqa: {QUIET} - ...", advise)  # fmt: skip
     elif new_quiet:
         print("new ones, in the place of old ones:")
         for s in new_quiet:
@@ -433,10 +437,10 @@ def judge(repo: Path, base: str, head: str, paths: list[str], skip: list[str], b
             giants.append(s)
     if giants:
         stop = True
-        print(f"STOP {SIZE} new giants, or an old one that grew by more than {MAX_GROWTH}:")
+        print(f"{stops} {SIZE} new giants, or an old one that grew by more than {MAX_GROWTH}:")
         for s in giants:
             say(s, f"{s.name} has {s.over + MAX_STATEMENTS} statements. Move one step out into its own function. "
-                   f"If it is right, say why: # noqa: {SIZE} - ...")  # fmt: skip
+                   f"If it is right, say why: # noqa: {SIZE} - ...", advise)  # fmt: skip
     for s, more in grown:
         if s not in giants:
             print(f"  old giant, counted only: {s.place} {s.name} has {s.over + MAX_STATEMENTS} statements, {more} more")
@@ -451,7 +455,7 @@ def judge(repo: Path, base: str, head: str, paths: list[str], skip: list[str], b
                 print(f"  {s.place} {s.code}")
         if excuses > MAX_NEW_EXCUSES and told(body) < excuses:
             stop = True
-            print(f"STOP {excuses} new excused. Handle some of them, or say in the pull request text why there are so "
+            print(f"{stops} {excuses} new excused. Handle some of them, or say in the pull request text why there are so "
                   f"many, on a line that starts with LINT-EXCUSES: {excuses}")  # fmt: skip
     if stop:
         return 1
@@ -465,13 +469,18 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--base", default="HEAD^1")
     ap.add_argument("--head", default="HEAD")
     ap.add_argument("--skip", action="append", default=[], help="a folder that is generated")
+    ap.add_argument("--advise", action="store_true", help="say it, and exit 0 all the same")
     ap.add_argument("paths", nargs="+")
     a = ap.parse_args(argv)
     try:
-        return judge(Path(a.repo), a.base, a.head, a.paths, a.skip, os.environ.get("PR_BODY", ""))
+        code = judge(Path(a.repo), a.base, a.head, a.paths, a.skip, os.environ.get("PR_BODY", ""), a.advise)
     except CannotJudge as exc:
-        print(f"STOP the gate could not judge: {exc}")
-        return 2
+        print(f"{'ADVICE' if a.advise else 'STOP'} the gate could not judge: {exc}")
+        code = 2
+    if code and a.advise:
+        print("Advice only. This check stops nobody.")
+        return 0
+    return code
 
 
 if __name__ == "__main__":

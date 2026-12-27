@@ -411,6 +411,20 @@ class PatternGateTests(unittest.TestCase):
         code, out = self.gate({"app/a.py": CLEAN}, {"app/a.py": "def f(:\n"})
         self.assertEqual(code, 2, out)
 
+    def test_advice_says_the_same_and_stops_nobody(self) -> None:
+        note = "  # noqa: BLE001 - one bad file must not stop the rest"
+        for name, after in {"quiet": blind(1), "long": long_function(300), "excused": blind(6, note), "broken": "def f(:\n"}.items():
+            with self.subTest(name):
+                branch = self.commits({"app/a.py": CLEAN}, {"app/a.py": after})
+                self.assertNotEqual(self.run_gate(branch, "app")[0], 0)
+                code, out = self.run_gate(branch, "--advise", "app", GITHUB_ACTIONS="true")
+                self.assertEqual(code, 0, out)
+                self.assertIn("ADVICE ", out)
+                self.assertNotIn("STOP", out)
+                self.assertNotIn("::error", out)
+                if name in ("quiet", "long"):
+                    self.assertIn("::warning file=app/a.py", out)
+
     def test_a_folder_that_is_gone_is_not_a_pass(self) -> None:
         code, out = self.run_gate(self.commits({"app/a.py": CLEAN}, {"app/a.py": CLEAN + CLEAN}), "ap")
         self.assertEqual(code, 2, out)
