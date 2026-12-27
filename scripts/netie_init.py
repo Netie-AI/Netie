@@ -1,6 +1,6 @@
 """netie_init - stamp the Netie operating system into a repo. Idempotent.
 
-Creates the five governed files if missing and maintains a marker-delimited block in
+Creates the six governed files if missing and maintains a marker-delimited block in
 CLAUDE.md / AGENTS.md that tells a cold session where the state lives.
 
 Re-running is safe: the block between the markers is replaced, never appended, so this
@@ -85,8 +85,15 @@ decides: open epic, reopen a closed one, or PRD amendment for the founder.
 **Agents.** `prd-agent` -> `epic-agent` -> `ticket-runner`, on the model you selected.
 Fan-out subagents only: Sonnet in Claude Code, Grok 4.5 high or Composer 2.5 in Cursor.
 
-**Five files, no sixth.** `CLAUDE.md` law, `docs/ACTIVE.md` map, `STATUS.md` state,
-`CHANGELOG.md` history, `PARKING_LOT.md` deferred (each entry has an unlock condition).
+**Log it, then fix the cause (DR-0005).** A bug outside your task: one line in `BUGS.md`, then
+carry on. Third open line with one cause, or a cause that came back: one ticket, one fix at the
+root, with a test or lint that fails without it. Fix at once instead: a bug in your own change,
+one that blocks you, lost data, or a wrong figure a customer sees. Security holes and customer
+data never go in the file: tell the founder. Say "pre-existing" only after running the old code.
+
+**Six files, no seventh.** `CLAUDE.md` law, `docs/ACTIVE.md` map, `STATUS.md` state,
+`CHANGELOG.md` history, `PARKING_LOT.md` deferred (each entry has an unlock condition),
+`BUGS.md` bugs seen and not yet fixed.
 Decisions: `docs/decisions/DR-NNNN-*.md`. Full law: `D:\\Netie\\Internal\\Rules\\DOCUMENT_SYSTEM.md`.
 
 **Product caller.** {install} Then `{caller}`. The wheel ships contracts as `netie._contracts`.
@@ -172,11 +179,23 @@ Ticket Runner (execute). Spec: `D:\\Netie\\Internal\\Agents\\AGENT_SYSTEM.md`.
 rules do not override it. Only subagent fan-out is pinned: in Cursor use **Grok 4.5 high**
 for hard work or **Composer 2.5** for routine.
 
-## File law - five files per repo, no sixth
+## Log it, then fix the cause (DR-0005)
+
+A bug outside your task gets one line in `BUGS.md`, then you carry on. No quick fix.
+
+- Third open line with one cause, or a cause that came back after a fix: open one ticket and
+  fix it once at the root, with a test or lint that fails without the fix.
+- Fix at once instead: a bug in your own change, one that blocks you, lost data, or a wrong
+  figure a customer sees.
+- Security holes and customer data never go in the file. Tell the founder.
+- Say "pre-existing" only after running the old code and seeing it fail there.
+
+## File law - six files per repo, no seventh
 
 `CLAUDE.md` (law) - `docs/ACTIVE.md` (map) - `STATUS.md` (state, <=60 lines) -
 `CHANGELOG.md` (history, append-only) - `PARKING_LOT.md` (deferred, every entry carries an
-unlock condition). Decisions go in `docs/decisions/DR-NNNN-*.md`.
+unlock condition) - `BUGS.md` (bugs seen, not yet fixed). Decisions go in
+`docs/decisions/DR-NNNN-*.md`.
 
 No per-agent files. No per-session files - the answer to "what filename do I store this
 session in" is: none, update `STATUS.md`. No dates in filenames outside an archive. IDs
@@ -212,6 +231,22 @@ not parked, it is abandoned - delete it.
 | ID | Item | Unlock condition |
 |----|------|------------------|
 """,
+    "BUGS.md": """# BUGS
+
+Bugs seen while doing something else. One line each, newest last. Not a backlog: a cause with
+three open lines, or one that came back, becomes one GitHub issue and one fix at the root.
+
+```
+- [open] 2026-12-27 src/export.py:88 | empty-input | empty list exports no header, should export it
+- [#412] ...                          one ticket for the whole cause
+- [fixed: tests/test_export.py] ...   the test or lint that stops the cause coming back
+```
+
+No security holes, keys or customer data here. Keep fixed lines: they show a cause coming back.
+What is due: `python D:\\Netie\\scripts\\bug_log.py --repo .`
+
+""",
+    ".gitattributes": "BUGS.md merge=union\n",
     "CHANGELOG.md": """# CHANGELOG
 
 Append-only. Never edited, only added to. Newest first.
@@ -345,6 +380,13 @@ def stamp(repo: Path, product: str, *, dry: bool = False) -> list[str]:
     for rel, body in SEEDS.items():
         path = repo / rel
         if path.exists():
+            # A repo may own this file already. Without the line, two agents that both log a
+            # bug get a merge conflict.
+            if rel == ".gitattributes" and body not in path.read_text(encoding="utf-8"):
+                if not dry:
+                    old = path.read_text(encoding="utf-8")
+                    path.write_text(old.rstrip("\n") + "\n" + body, encoding="utf-8", newline="\n")
+                actions.append(f"added BUGS.md merge rule to {rel}")
             continue
         alias = _already_served(repo, rel)
         if alias:

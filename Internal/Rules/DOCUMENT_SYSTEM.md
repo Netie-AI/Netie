@@ -315,6 +315,18 @@ permanent unscheduled work.
 
 ---
 
+#### Before a ticket: the bug log (DR-0005, founder, 2026-12-27)
+
+A bug seen while doing something else is one line in `BUGS.md`, not a ticket and not a quick
+fix. A sighting is not work yet, so it needs no epic. It becomes **one** ticket when three open
+lines share a cause, or when a cause returns after a fix. The ticket names the cause, lists its
+lines, and closes them all with one guard that fails without the fix.
+
+GitHub issues stay the only backlog. If `BUGS.md` starts to hold priorities, owners or dates
+for work, it has become a second backlog and that part goes.
+
+---
+
 ## 3. Netie-KB is not in this chain
 
 **Netie-KB is the distillation record, not the ticket system.** It captures what was
