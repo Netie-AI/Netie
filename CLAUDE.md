@@ -25,11 +25,15 @@ Each names its enforcer. "None" means it is a wish, not a control.
 9. **Never push to a product repo from here, never commit `Keys.txt`.** Enforcer: none for
    push (token is 403 on products); `.gitignore` for keys.
 10. **Say what is measured and what is assumed.** Enforcer: none. Review it.
+11. **Log it, then fix the cause (DR-0005).** A bug outside your task is one line in `BUGS.md`.
+    Three with one cause, or one that came back, is one fix at the root. Enforcer for the
+    lines: `scripts/test_bug_log.py`. For the habit: none.
 
 ## Commands
 
 ```
 make ci                                    # compile + docs gate + every scripts/test_*.py
+python3 scripts/bug_log.py                 # bugs by cause, and which cause is due
 python3 scripts/ecosystem.py validate      # catalog gate
 python3 scripts/ecosystem.py render        # rewrite ecosystem/ECOSYSTEM.md
 python3 scripts/ecosystem.py drift         # network: re-hash every upstream license

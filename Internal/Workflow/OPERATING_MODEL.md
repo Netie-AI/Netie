@@ -23,7 +23,7 @@ None of this was carelessness. It is what happens when every session invents a f
 
 ### The rule
 
-**Five file types exist per repo. There is no sixth.**
+**Six file types exist per repo. There is no seventh.** (`BUGS.md` was added by DR-0005.)
 
 | Type | Filename | Changes | Size | Rule |
 |------|----------|---------|------|------|
@@ -32,6 +32,7 @@ None of this was carelessness. It is what happens when every session invents a f
 | **STATE** | `STATUS.md` | every session | **< 60 lines, hard cap** | The only churn file. What is true now, what is next. Older entries move to HISTORY, they do not accumulate here. |
 | **HISTORY** | `CHANGELOG.md` | on every ship | append-only | Never edited, only appended. Dated. This is where narrative goes. |
 | **DEFERRED** | `PARKING_LOT.md` | when something is postponed | any | Every entry carries an unlock condition. No condition means it is not parked, it is abandoned - delete it. |
+| **BUGS** | `BUGS.md` | when you see a bug outside your task | any | One line: where, cause, what happens and should happen. Three open lines with one cause become one ticket. Written by hand or by `scripts/bug_log.py`. |
 
 Everything else is one of:
 - **generated** (a script writes it; never hand-edit),
