@@ -32,34 +32,37 @@ def long_function(statements: int) -> str:
 
 
 class PatternGateTests(unittest.TestCase):
-    def setUp(self) -> None:
+    @classmethod
+    def setUpClass(cls) -> None:
         tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(tmp.cleanup)
-        self.repo = Path(tmp.name)
-        self.git("init", "-q", "-b", "main")
+        cls.addClassCleanup(tmp.cleanup)
+        cls.repo, cls.count = tmp.name, 0
+        subprocess.run(["git", "init", "-q", tmp.name], check=True, capture_output=True)
 
-    def git(self, *argv: str) -> None:
-        who = ["-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "core.autocrlf=false"]
-        subprocess.run(["git", "-C", str(self.repo), *who, *argv], check=True, capture_output=True)
+    def commits(self, *steps: dict[str, str | bytes | None]) -> str:
+        """One new branch with a commit for each step, written by one git process. No checkout."""
+        type(self).count += 1
+        branch, script = f"refs/heads/t{self.count}", b""
+        for step in steps:
+            script += f"commit {branch}\ncommitter t <t@example.invalid> 1 +0000\ndata 0\n".encode()
+            for name, text in step.items():
+                if text is None:
+                    script += f"D {name}\n".encode()
+                    continue
+                data = text if isinstance(text, bytes) else text.encode()
+                script += f"M 100644 inline {name}\ndata {len(data)}\n".encode() + data + b"\n"
+        argv = ["git", "-C", self.repo, "-c", "fastimport.unpackLimit=0", "fast-import", "--quiet"]
+        subprocess.run(argv, input=script, check=True, capture_output=True)
+        return branch
 
-    def commit(self, files: dict[str, str | None]) -> None:
-        for name, text in files.items():
-            path = self.repo / name
-            if text is None:
-                path.unlink()
-                continue
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(text, encoding="utf-8", newline="\n")
-        self.git("add", "-A")
-        self.git("commit", "-q", "--allow-empty", "-m", "x")
-
-    def gate(self, before: dict[str, str], after: dict[str, str | None], body: str = "", **env: str) -> tuple[int, str]:
-        self.commit(before)
-        self.commit(after)
+    def run_gate(self, branch: str, *paths: str, **env: str) -> tuple[int, str]:
         out = io.StringIO()
-        with mock.patch.dict(os.environ, {"PR_BODY": body, "GITHUB_ACTIONS": "", **env}), redirect_stdout(out):
-            code = main(["--repo", str(self.repo), "--skip", "app/generated", "app"])
+        with mock.patch.dict(os.environ, {"PR_BODY": "", "GITHUB_ACTIONS": "", **env}), redirect_stdout(out):
+            code = main(["--repo", self.repo, "--base", f"{branch}^1", "--head", branch, *paths])
         return code, out.getvalue()
+
+    def gate(self, before: dict, after: dict, body: str = "", **env: str) -> tuple[int, str]:
+        return self.run_gate(self.commits(before, after), "--skip", "app/generated", "app", PR_BODY=body, **env)
 
     # What must be stopped
 
@@ -89,11 +92,18 @@ class PatternGateTests(unittest.TestCase):
                      "  # noqa: BLE001  # type: ignore[misc]", "  # noqa: BLE001  # pylint: disable=broad-except",
                      "  # noqa: BLE001, broad-except", "  # noqa: BLE001 # nosec B110 nosemgrep",
                      "  # noqa: BLE001 - CONNECT-ASK-05", "  # noqa: BLE001 - see DMS-412", "  # noqa: BLE001 - why",
-                     "  # noqa: BLE001 (F-TBD-104 PR-b)", "  # noqa: BLE001 - ..."):  # fmt: skip
+                     "  # noqa: BLE001 (F-TBD-104 PR-b)", "  # noqa: BLE001 - ...",
+                     "  # noqa: BLE001  # noinspection PyBroadException", "  # noqa: BLE001  # isort: skip",
+                     "  # noqa: BLE001  # ty: ignore[a-rule, other-rule]", "  # noqa: BLE001  # flake8: noqa"):  # fmt: skip
             with self.subTest(note):
                 code, out = self.gate({"app/a.py": CLEAN}, {"app/a.py": CLEAN + blind(1, note)})
                 self.assertEqual(code, 1, out)
                 self.assertIn("the excuse gives no reason", out)
+
+    def test_a_comment_on_or_after_the_first_statement_is_not_a_reason(self) -> None:
+        for body in ("        return None  # type of the row\n", "        x = 1\n        # the cache may be down\n"):
+            with self.subTest(body):
+                self.assertEqual(self.handler(body, "  # noqa: BLE001")[0], 1)
 
     def test_an_excuse_for_another_rule_does_not_count(self) -> None:
         code, out = self.gate({"app/a.py": CLEAN}, {"app/a.py": CLEAN + blind(1, "  # noqa: F841 - one bad file")})
@@ -111,6 +121,9 @@ class PatternGateTests(unittest.TestCase):
             "suppress a named list": "import contextlib\n\nERRS = (OSError, Exception)\n\n\ndef f():\n    with contextlib.suppress(*ERRS):\n        g()\n",
             "suppress under a new name": "import contextlib\n\nquiet = contextlib.suppress\n\n\ndef f():\n    with quiet(Exception):\n        g()\n",
             "a name for it": "ANY = Exception\n\n\ndef f():\n    try:\n        g()\n    except ANY:\n        return 1\n",
+            "a name with a type": "E: tuple[type[BaseException], ...] = (Exception,)\n\n\ndef f():\n    try:\n        g()\n    except E:\n        return 1\n",
+            "two names at once": "A = B = Exception\n\n\ndef f():\n    try:\n        g()\n    except B:\n        return 1\n",
+            "a group": "def f():\n    try:\n        g()\n    except* Exception:\n        x = 1\n",
             "builtins": "import builtins\n\n\ndef f():\n    try:\n        g()\n    except builtins.Exception:\n        return 1\n",
             "all of them by name": "def f():\n    try:\n        g()\n    except (RuntimeError, ValueError, TypeError, OSError, LookupError, AttributeError):\n        return 1\n",
             "bare except": "def f():\n    try:\n        g()\n    except:\n        return 1\n",
@@ -131,6 +144,34 @@ class PatternGateTests(unittest.TestCase):
 
     def test_an_old_giant_may_not_take_in_another_one(self) -> None:
         self.assertEqual(self.size(long_function(101), long_function(202))[0], 1)
+        self.assertEqual(self.size(long_function(101), long_function(201))[0], 0)
+
+    def test_an_old_giant_that_shrinks_a_little_makes_no_room_for_a_new_one(self) -> None:
+        old = long_function(300).replace("big", "old")
+        for size in (300, 131):
+            with self.subTest(size):
+                after = {"app/a.py": old.replace("    x0 = 0\n" + "".join(f"    x{n} = {n}\n" for n in range(1, 15)), ""),
+                         "app/b.py": long_function(size)}  # fmt: skip
+                code, out = self.gate({"app/a.py": old}, after)
+                self.assertEqual(code, 1, out)
+                self.assertIn(f"big has {size} statements", out)
+
+    def test_one_old_giant_makes_room_for_one_new_one(self) -> None:
+        twins = long_function(300).replace("big", "one") + long_function(300).replace("big", "two")
+        code, out = self.size(long_function(300), twins)
+        self.assertEqual(code, 1, out)
+        self.assertEqual(out.count("has 300 statements"), 1, out)
+
+    def test_giving_a_giant_a_reason_makes_no_room_for_a_new_one(self) -> None:
+        old = long_function(300).replace("big", "old")
+        code, out = self.size(old, old.replace(":", ":  # noqa: PLR0915 - one long table", 1) + long_function(300))
+        self.assertEqual(code, 1, out)
+
+    def test_every_kind_of_function_is_counted(self) -> None:
+        method = "class A:\n" + "".join("    " + row + "\n" for row in long_function(110).splitlines() if row)
+        for name, text in {"async": "async " + long_function(110), "method": method}.items():
+            with self.subTest(name):
+                self.assertEqual(self.size(CLEAN, text)[0], 1)
 
     def test_a_fix_inside_an_old_giant_passes_and_is_printed(self) -> None:
         code, out = self.size(long_function(478), long_function(569))
@@ -162,6 +203,11 @@ class PatternGateTests(unittest.TestCase):
             "a plain raise in one branch": "        if x:\n            raise\n        return None\n",
             "a raise nobody reaches": "        return None\n        raise\n",
             "leaves by a loop": "        while x:\n            return None\n        raise\n",
+            "says all is well": "        import sys\n        sys.exit(0)\n",
+            "says nothing": "        import sys\n        sys.exit()\n",
+            "an exit that is a success": "        raise SystemExit(0)\n",
+            "an exit without a word": "        raise SystemExit\n",
+            "a method called exit": "        x.exit(1)\n",
         }.items():
             with self.subTest(name):
                 text = "def f(x):\n    try:\n        g()\n    except Exception:\n" + rest
@@ -179,6 +225,8 @@ class PatternGateTests(unittest.TestCase):
                      "<!-- open\nLINT-EXCUSES: 6 every plugin has a guard"):  # fmt: skip
             with self.subTest(body):
                 self.assertEqual(self.gate(before, after, body)[0], 1)
+        # Five are free.
+        self.assertEqual(self.gate(before, {"app/a.py": CLEAN + blind(5, note)})[0], 0)
         code, out = self.gate(before, after, "Why\r\n\r\nLINT-EXCUSES: 6 every plugin has a guard\r\n")
         self.assertEqual(code, 0, out)
 
@@ -192,7 +240,7 @@ class PatternGateTests(unittest.TestCase):
         for note in ("  # noqa: BLE001 - the cache may be down", "  # noqa: BLE001, S110 the cache may be down",
                      "  # the cache may be down  # noqa: BLE001", "  # noqa: S110 - the cache may be down",
                      "  # noqa: BLE001\n        # the cache may be down", "  # noqa: BLE001 - \u7f13\u5b58\u4e0d\u53ef\u7528",
-                     "  # noqa: BLE001 - why: CONNECT-ASK-05 needs it", "  # noqa: BLE001 - \u7f13\u5b58 \u4e0d\u53ef\u7528"):  # fmt: skip
+                     "  # noqa: BLE001 - why: CONNECT-ASK-05 needs it", "  # noqa: BLE001 - HTTP-only cookie", "  # noqa: BLE001 - \u7f13\u5b58 \u4e0d\u53ef\u7528"):  # fmt: skip
             with self.subTest(note):
                 code, out = self.gate({"app/a.py": CLEAN}, {"app/a.py": CLEAN + blind(1, note)})
                 self.assertEqual(code, 0, out)
@@ -209,7 +257,8 @@ class PatternGateTests(unittest.TestCase):
         self.assertEqual(self.gate({"app/a.py": CLEAN}, {"app/a.py": text})[0], 1)
 
     def test_a_report_counts_on_any_logger(self) -> None:
-        for call in ("_LOG.exception('x')", "self._log.error('x', exc_info=True)", "audit.warning('x', exc_info=exc)",
+        for call in ("_LOG.exception('x')", "log.critical('x', exc_info=True)", "if x:\n            y = 1\n        log.exception('x')",
+                     "for y in x:\n            if y:\n                continue\n        log.exception('x')", "self._log.error('x', exc_info=True)", "audit.warning('x', exc_info=exc)",
                      "future.set_exception(exc)"):  # fmt: skip
             with self.subTest(call):
                 code, out = self.handler(f"        {call}\n        return None\n")
@@ -217,7 +266,9 @@ class PatternGateTests(unittest.TestCase):
 
     def test_half_a_report_is_stopped(self) -> None:
         for body in ("log.warning('x')", "log.error('x', exc_info=False)", "log.debug('x', exc_info=True)",
-                     "if x:\n            log.exception('x')", "return None\n        log.exception('x')"):  # fmt: skip
+                     "log.info('x', exc_info=True)", "if x:\n            log.exception('x')",
+                     "return None\n        log.exception('x')", "if x:\n            return None\n        log.exception('x')",
+                     "with x:\n            return None\n        log.exception('x')"):  # fmt: skip
             with self.subTest(body):
                 self.assertEqual(self.handler(f"        {body}\n")[0], 1)
 
@@ -257,6 +308,25 @@ class PatternGateTests(unittest.TestCase):
         code, out = self.gate({"app/a.py": long_function(300)}, {"app/a.py": None, "app/b.py": long_function(305)})
         self.assertEqual(code, 0, out)
 
+    def test_a_giant_with_a_new_name_passes_while_another_one_grows(self) -> None:
+        old, other = long_function(300).replace("big", "old"), long_function(150).replace("big", "other")
+        grown = long_function(190).replace("big", "other")
+        for name, after in {
+            "renamed": {"app/a.py": old.replace("old", "new"), "app/b.py": grown},
+            "moved": {"app/a.py": None, "app/b.py": grown + old},
+            "wrapped": {"app/a.py": "def old():\n    return _old()\n\n\n" + long_function(320).replace("big", "_old"),
+                        "app/b.py": grown},
+        }.items():  # fmt: skip
+            with self.subTest(name):
+                code, out = self.gate({"app/a.py": old, "app/b.py": other}, after)
+                self.assertEqual(code, 0, out)
+        self.assertEqual(self.size(long_function(104), long_function(110).replace("big", "new"))[0], 0)
+
+    def test_five_general_errors_by_name_pass(self) -> None:
+        named = HANDLER.format(note="", body="        pass\n")
+        named = named.replace("Exception", "(OSError, ValueError, KeyError, TypeError, RuntimeError)")
+        self.assertEqual(self.size(CLEAN, named)[0], 0)
+
     def test_moving_a_file_passes(self) -> None:
         code, out = self.gate({"app/a.py": blind(4)}, {"app/a.py": None, "app/new/b.py": blind(4)})
         self.assertEqual(code, 0, out)
@@ -272,7 +342,7 @@ class PatternGateTests(unittest.TestCase):
         self.assertEqual(code, 0, out)
 
     def test_ordinary_growth_passes(self) -> None:
-        for before, after in ((49, 52), (89, 102), (99, 101), (98, 105)):
+        for before, after in ((49, 52), (89, 102), (99, 101), (98, 105), (100, 109)):
             with self.subTest(after):
                 code, out = self.size(long_function(before), long_function(after))
                 self.assertEqual(code, 0, out)
@@ -286,6 +356,25 @@ class PatternGateTests(unittest.TestCase):
         code, out = self.size("def f(:\n" + blind(2), "def f():\n    pass\n\n\n" + blind(2))
         self.assertEqual(code, 0, out)
         self.assertIn("only the changed lines are judged", out)
+        self.assertEqual(self.size("def f(:\n" + blind(2), "def f():\n    pass\n\n\n" + blind(3))[0], 1)
+
+    def test_a_file_with_other_line_ends_and_letters_is_read(self) -> None:
+        for name, data in {"crlf": blind(1).replace("\n", "\r\n").encode(), "bom": b"\xef\xbb\xbf" + blind(1).encode(),
+                           "latin": b"# coding: latin-1\n# \xe9\n" + blind(1).encode()}.items():  # fmt: skip
+            with self.subTest(name):
+                self.assertEqual(self.gate({"app/a.py": CLEAN}, {"app/a.py": data})[0], 1)
+
+    def test_what_is_not_python_is_not_read(self) -> None:
+        code, out = self.gate({"app/a.py": CLEAN}, {"app/readme.md": "def f(:\n", "app/data.json": "{"})
+        self.assertEqual(code, 0, out)
+
+    def test_a_folder_with_a_longer_name_is_not_skipped(self) -> None:
+        self.assertEqual(self.gate({"app/a.py": CLEAN}, {"app/generated_by_hand/b.py": blind(1)})[0], 1)
+
+    def test_github_shows_the_place(self) -> None:
+        code, out = self.gate({"app/a.py": CLEAN}, {"app/a,b.py": blind(1)}, GITHUB_ACTIONS="true")
+        self.assertEqual(code, 1, out)
+        self.assertIn("\n::error file=app/a%2Cb.py,line=4::BLE001: catches every error", out)
 
     def test_one_out_and_one_in_is_still_printed(self) -> None:
         code, out = self.gate({"app/a.py": blind(1), "app/b.py": CLEAN}, {"app/a.py": CLEAN, "app/b.py": blind(1)})
@@ -313,17 +402,12 @@ class PatternGateTests(unittest.TestCase):
         self.assertEqual(code, 2, out)
 
     def test_a_folder_that_is_gone_is_not_a_pass(self) -> None:
-        self.commit({"app/a.py": CLEAN})
-        self.commit({"app/a.py": CLEAN + CLEAN})
-        with redirect_stdout(io.StringIO()) as out:
-            code = main(["--repo", str(self.repo), "ap"])
-        self.assertEqual(code, 2, out.getvalue())
+        code, out = self.run_gate(self.commits({"app/a.py": CLEAN}, {"app/a.py": CLEAN + CLEAN}), "ap")
+        self.assertEqual(code, 2, out)
 
     def test_a_missing_commit_is_not_a_pass(self) -> None:
-        self.commit({"app/a.py": CLEAN})
-        with redirect_stdout(io.StringIO()) as out:
-            code = main(["--repo", str(self.repo), "app"])
-        self.assertEqual(code, 2, out.getvalue())
+        code, out = self.run_gate(self.commits({"app/a.py": CLEAN}), "app")
+        self.assertEqual(code, 2, out)
 
     def test_what_is_a_reason(self) -> None:
         for text, n in {"- the cache may be down": 5, "CONNECT-ASK-05": 0, "dms#412": 0, "- fail-soft": 1, "- ...": 0,

@@ -4,18 +4,20 @@
     python3 -I scripts/pattern_gate.py --base HEAD^1 --head HEAD packages apps
 
 Agents copy the pattern a repo shows them most. This compares two commits and stops when a
-pattern grew. Old code stops nobody, moved code stops nobody, and no list is stored. It reads
-the code itself and needs nothing installed. Two patterns stop a pull request:
+pattern grew. Old code stops nobody, code moved inside the given folders stops nobody, and no
+list is stored. It reads the code itself and needs nothing installed. Two patterns stop a pull
+request:
 
 BLE001, an error that nobody hears about. A handler that catches everything (`except:`,
 `except Exception`, a list of six or more general errors, `contextlib.suppress(Exception)`) and
-neither always raises nor always reports. Reporting is `log.exception(...)`, or an error or
-warning with `exc_info`, on any logger.
+neither always raises nor always reports. Reporting is `log.exception(...)`, or an error, a
+warning or a critical with `exc_info`, on any logger. An exit that says all is well is no raise.
 
 PLR0915, a new giant. A function that had 100 statements or fewer, or did not exist, may not end
 at 110 or more. An old giant may grow by 100 in one go and its growth is printed, because a fix
-often has to land inside one. Splitting, moving and renaming always pass. The routes in a router
-count on their own, a plain function inside another one is part of it.
+often has to land inside one. Under a new name it is still the old giant, so splitting, moving
+and renaming pass. The routes in a router count on their own, a plain function inside another one
+is part of it.
 
 `global` is counted and printed, and stops nobody.
 
@@ -30,7 +32,9 @@ caller passes in the environment variable PR_BODY:
     LINT-EXCUSES: 7 every plugin runs in its own guard
 
 Known limits: it cannot tell a true reason from an empty one, it does not follow an error into
-another function, and one bad site may take the place of an old one (new ones are printed).
+another function, and one bad site may take the place of an old one (new ones are printed). It
+follows a name for `Exception` only inside its own file, reads only files that end in .py, and
+counts no statements outside functions.
 
 Exit 0 is a pass, 1 is a pattern that grew, 2 means the gate could not judge. 2 is not a pass.
 """
@@ -67,11 +71,11 @@ GENERAL = {
 NOQA = re.compile(r"#\s*noqa(?P<codes>\s*:\s*[A-Z]+[0-9]*(?:[\s,]+[A-Z]+[0-9]+)*)?", re.IGNORECASE)
 #: Comments for tools. They are not a reason.
 FOR_TOOLS = re.compile(
-    r"type:\s*ignore(?:\[[^\]]*\])?|pragma:\s*no\s*(?:cover|branch)|pylint:\s*\S+|nosec(?:\s+B\d+)*|nosemgrep\S*"
-    r"|fmt:\s*\w+|mypy:\s*\S+|pyright:\s*\S+(?:\[[^\]]*\])?",
+    r"\b(?:type|ty|mypy|pyright|fmt|yapf|isort|ruff|flake8|pylint):\s*[\w-]+(?:\[[^\]]*\]|[=:]\s*\S+)?"
+    r"|pragma:\s*no\s*(?:cover|branch)|noinspection\s+\w+|nosec(?:\s+B\d+)*|nosemgrep\S*",
     re.IGNORECASE,
 )
-TICKET = re.compile(r"\w*[-#][\w#-]*\d[\w#-]*|\w*\d[\w]*[-#][\w#-]*|[A-Z]{2,}(?:-\w+)+")
+TICKET = re.compile(r"\w*[-#][\w#-]*\d[\w#-]*|\w*\d[\w]*[-#][\w#-]*|[A-Z]{2,}(?:-[A-Z0-9]+)+")
 CJK = re.compile(r"[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]")
 EXCUSES = re.compile(r"^[ \t>*`-]*LINT-EXCUSES:[ \t]*(\d{1,6})[ \t]+(\S.*)$", re.MULTILINE)
 HUNK = re.compile(r"^@@ -\S+ \+(\d+)(?:,(\d+))? @@")
@@ -96,6 +100,10 @@ class Site:
     name: str = ""
     over: int = 0
 
+    @property
+    def place(self) -> str:
+        return f"{''.join(c if c.isprintable() else '?' for c in self.path)}:{self.line}"
+
 
 # ---- what a reason is
 
@@ -115,12 +123,12 @@ def words(text: str) -> int:
 
 
 def state(comments: dict[int, str], header: range, first: int, code: str) -> str:
-    """How a place answers for itself: the noqa on its header, and the words there or just below."""
+    """How a place answers for itself: the noqa on its header, and the words there or below it."""
     hits = [hit for line in header for hit in NOQA.finditer(comments.get(line, ""))]
     codes = [c for hit in hits for c in re.findall(r"[A-Z]+[0-9]*", (hit["codes"] or "").upper())]
     if not hits or (codes and not any(rule.startswith(c) for c in codes for rule in SAME[code])):
         return "plain"
-    said = " ".join(comments.get(line, "") for line in range(header.start, max(header.stop, first + 1)))
+    said = " ".join(comments.get(line, "") for line in range(header.start, max(header.stop, first)))
     return "excused" if codes and words(said) >= 2 else "bare"
 
 
@@ -137,6 +145,18 @@ def inside(body: Iterable[ast.AST], loops: bool = True) -> Iterator[tuple[ast.AS
             todo += [(child, in_loop or isinstance(node, LOOP)) for child in ast.iter_child_nodes(node)]
 
 
+def leaves(body: list[ast.stmt]) -> bool:
+    """Some way through these statements goes on with the program, past whatever follows them."""
+    return any(isinstance(node, ast.Return) or (isinstance(node, (ast.Continue, ast.Break)) and not in_loop)
+               for node, in_loop in inside(body))  # fmt: skip
+
+
+def all_is_well(leaving: ast.expr) -> bool:
+    """An exit without a value, or with 0, tells the caller that nothing went wrong."""
+    args = leaving.args if isinstance(leaving, ast.Call) else []
+    return not args or (isinstance(args[0], ast.Constant) and not args[0].value)
+
+
 def ends_in_raise(body: list[ast.stmt]) -> bool:
     last = body[-1]
     if isinstance(last, ast.If):
@@ -148,21 +168,21 @@ def ends_in_raise(body: list[ast.stmt]) -> bool:
             return True
         return ends_in_raise(last.orelse or last.body) and all(ends_in_raise(h.body) for h in last.handlers)
     if isinstance(last, ast.Expr) and isinstance(last.value, ast.Call):
-        return ast.unparse(last.value.func) == "sys.exit"
-    return isinstance(last, ast.Raise)
+        return ast.unparse(last.value.func) == "sys.exit" and not all_is_well(last.value)
+    if isinstance(last, ast.Raise):
+        what = last.exc.func if isinstance(last.exc, ast.Call) else last.exc
+        return not (isinstance(what, ast.Name) and what.id == "SystemExit" and all_is_well(last.exc))
+    return False
 
 
 def always_raises(body: list[ast.stmt]) -> bool:
-    for node, in_loop in inside(body):
-        if isinstance(node, ast.Return) or (isinstance(node, (ast.Continue, ast.Break)) and not in_loop):
-            return False
-    return ends_in_raise(body)
+    return not leaves(body) and ends_in_raise(body)
 
 
 def reports(body: list[ast.stmt]) -> bool:
     """One of these statements, whatever happens, tells somebody with the error attached."""
     for node in body:
-        if isinstance(node, (ast.Return, ast.Continue, ast.Break)):
+        if leaves([node]):
             return False
         if isinstance(node, ast.Expr) and isinstance(node.value, ast.Call):
             call = node.value
@@ -187,8 +207,9 @@ class Names:
                 self.modules |= {a.asname or a.name for a in node.names if a.name == "contextlib"}
             elif isinstance(node, ast.ImportFrom) and node.module == "contextlib":
                 self.suppress |= {a.asname or a.name for a in node.names if a.name == "suppress"}
-            elif isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
-                assigned.append((node.targets[0].id, node.value))
+            elif isinstance(node, (ast.Assign, ast.AnnAssign)) and node.value:
+                targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+                assigned += [(t.id, node.value) for t in targets if isinstance(t, ast.Name)]
         for _ in range(2):  # a name for a name
             for name, value in assigned:
                 if isinstance(value, (ast.Name, ast.Attribute, ast.Tuple)) and self.catches_all(value):
@@ -289,8 +310,8 @@ def read(path: str, content: bytes) -> tuple[list[Site], int]:
 # ---- two commits
 
 
-def git(repo: Path, *argv: str) -> bytes:
-    proc = subprocess.run(["git", "-C", str(repo), *argv], capture_output=True)
+def git(repo: Path, *argv: str, given: bytes = b"") -> bytes:
+    proc = subprocess.run(["git", "-C", str(repo), *argv], input=given, capture_output=True)
     if proc.returncode:
         raise CannotJudge(f"git {argv[0]}: {proc.stderr.decode('utf-8', 'replace').strip()}")
     return proc.stdout
@@ -307,6 +328,17 @@ def changed(repo: Path, base: str, head: str, paths: list[str], skip: list[str])
             yield path, old if old_mode.startswith("100") else "", new if new_mode.startswith("100") else ""
 
 
+def contents(repo: Path, ids: set[str]) -> dict[str, bytes]:
+    """The files with these content ids, from one git process."""
+    out, found = io.BytesIO(git(repo, "cat-file", "--batch", given="".join(f"{i}\n" for i in ids).encode())), {}
+    while head := out.readline().split():
+        if len(head) != 3:
+            raise CannotJudge(f"git cat-file: {b' '.join(head).decode()}")
+        found[head[0].decode()] = out.read(int(head[2]))
+        out.read(1)
+    return found
+
+
 def added_lines(repo: Path, base: str, head: str, path: str) -> set[int]:
     out = git(repo, "diff", "-U0", "--text", "--no-renames", "--no-ext-diff", base, head, "--", path)
     lines: set[int] = set()
@@ -316,11 +348,10 @@ def added_lines(repo: Path, base: str, head: str, path: str) -> set[int]:
 
 
 def say(site: Site, text: str) -> None:
-    path = "".join(c if c.isprintable() else "?" for c in site.path)
-    print(f"{path}:{site.line} {site.code}: {text}")
+    print(f"{site.place} {site.code}: {text}")
     if os.environ.get("GITHUB_ACTIONS") == "true":
         esc = str.maketrans({"%": "%25", ",": "%2C", ":": "%3A"})
-        print(f"::error file={path.translate(esc)},line={site.line}::{site.code}: {text.replace('%', '%25')}")
+        print(f"::error file={site.place.rpartition(':')[0].translate(esc)},line={site.line}::{site.code}: {text.replace('%', '%25')}")
 
 
 def told(body: str) -> int:
@@ -330,31 +361,32 @@ def told(body: str) -> int:
 
 
 def judge(repo: Path, base: str, head: str, paths: list[str], skip: list[str], body: str) -> int:
-    for rev in (base, head):
-        git(repo, "rev-parse", "--verify", "--quiet", f"{rev}^{{commit}}")
     for path in paths:
         if not git(repo, "ls-tree", head, "--", path) and not git(repo, "ls-tree", base, "--", path):
             raise CannotJudge(f"there is no {path} in either commit")
     before: list[Site] = []
     after: list[Site] = []
     fresh: set[tuple[str, int]] = set()
-    files = made_global = was_global = 0
-    for path, old, new in changed(repo, base, head, paths, skip):
-        files += 1
+    made_global = was_global = 0
+    files = [(path, old.strip("0") and old, new.strip("0") and new) for path, old, new in changed(repo, base, head, paths, skip)]
+    content = contents(repo, {i for _, old, new in files for i in (old, new) if i})
+    for path, old, new in files:
         now: list[Site] = []
-        if new.strip("0"):
-            now, n = read(path, git(repo, "cat-file", "blob", new))
+        added: set[int] = set()
+        if new:
+            now, n = read(path, content[new])
             made_global += n
+        if now:
             added = added_lines(repo, base, head, path)
             fresh |= {(path, line) for line in added}
         after += now
-        if old.strip("0"):
+        if old:
             try:
-                was, n = read(path, git(repo, "cat-file", "blob", old))
+                was, n = read(path, content[old])
                 was_global += n
             except CannotJudge as exc:
                 print(f"note: {exc}. That is the old side, so only the changed lines are judged")
-                was = [s for s in now if s.line not in added] if new.strip("0") else []
+                was = [s for s in now if s.line not in added]
             before += was
 
     def places(sites: list[Site], *states: str) -> list[Site]:
@@ -363,7 +395,7 @@ def judge(repo: Path, base: str, head: str, paths: list[str], skip: list[str], b
     quiet = [[s for s in places(side, "plain", "bare") if s.code == QUIET] for side in (before, after)]
     long = [[s for s in places(side, "plain", "bare") if s.code == SIZE] for side in (before, after)]
     over = [sum(s.over for s in side) for side in long]
-    print(f"pattern gate: {files} changed Python files in {' '.join(paths)}")
+    print(f"pattern gate: {len(files)} changed Python files in {' '.join(paths)}")
     print(f"  {QUIET} errors that nobody hears about: {len(quiet[0])} before, {len(quiet[1])} after")
     print(f"  {SIZE} statements over {MAX_STATEMENTS} in one function: {over[0]} before, {over[1]} after")
     print(f"  names made global: {was_global} before, {made_global} after (counted only)")
@@ -382,14 +414,21 @@ def judge(repo: Path, base: str, head: str, paths: list[str], skip: list[str], b
     elif new_quiet:
         print("new ones, in the place of old ones:")
         for s in new_quiet:
-            print(f"  {s.path}:{s.line} {QUIET}")
+            print(f"  {s.place} {QUIET}")
 
-    was_over = {(s.path, s.name): s.over for s in before if s.code == SIZE}
-    grown = [(s, s.over - was_over[s.path, s.name]) for s in long[1] if s.over > was_over.get((s.path, s.name), s.over)]
-    giants = [s for s in long[1] if s.over >= SLACK and (s.path, s.name) not in was_over]
-    giants += [s for s, more in grown if more > MAX_GROWTH]
-    # Split, moved or renamed: the names are new and the total is not.
-    if giants and over[1] - over[0] >= SLACK:
+    was_over, now_over = ({(s.path, s.name): s.over for s in side if s.code == SIZE} for side in (before, after))
+    grown = [(s, s.over - was_over[s.path, s.name]) for s in after if s.over > was_over.get((s.path, s.name), s.over)]
+    giants = [s for s, more in grown if more > MAX_GROWTH and s.state != "excused"]
+    # What old giants gave up. A giant with a new name may take that place, and grow like an old one.
+    room = sorted((s.over - now_over.get((s.path, s.name), 0) for s in long[0]), reverse=True)
+    for s in sorted((s for s in long[1] if (s.path, s.name) not in was_over), key=lambda s: -s.over):
+        fits = (i for i, free in enumerate(room) if 0 < free and s.over <= free + min(max(free, SLACK), MAX_GROWTH))
+        place = next(fits, None)
+        if place is not None:
+            room[place] = max(0, room[place] - s.over)
+        elif s.over >= SLACK:
+            giants.append(s)
+    if giants:
         stop = True
         print(f"STOP {SIZE} new giants, or an old one that grew by more than {MAX_GROWTH}:")
         for s in giants:
@@ -397,7 +436,7 @@ def judge(repo: Path, base: str, head: str, paths: list[str], skip: list[str], b
                    f"If it is right, say why: # noqa: {SIZE} - ...")  # fmt: skip
     for s, more in grown:
         if s not in giants:
-            print(f"  old giant, counted only: {s.path}:{s.line} {s.name} has {s.over + MAX_STATEMENTS} statements, {more} more")
+            print(f"  old giant, counted only: {s.place} {s.name} has {s.over + MAX_STATEMENTS} statements, {more} more")
 
     # Giving a reason to an old bare excuse is an improvement, not a new site.
     settled = max(0, len(places(before, "bare")) - len(places(after, "bare")))
@@ -406,7 +445,7 @@ def judge(repo: Path, base: str, head: str, paths: list[str], skip: list[str], b
         print(f"{excuses} new excused, {MAX_NEW_EXCUSES} are free:")
         for s in places(after, "excused"):
             if (s.path, s.line) in fresh:
-                print(f"  {s.path}:{s.line} {s.code}")
+                print(f"  {s.place} {s.code}")
         if excuses > MAX_NEW_EXCUSES and told(body) < excuses:
             stop = True
             print(f"STOP {excuses} new excused. Handle some of them, or say in the pull request text why there are so "
