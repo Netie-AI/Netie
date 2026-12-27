@@ -25,26 +25,32 @@ from pathlib import Path
 
 #: Three open bugs with one cause are one job, not three.
 LIMIT = 3
+FORM = "- [state] YYYY-MM-DD place | cause | text"
+LIST = re.compile(r"^[ \t]*[-*+][ \t]+")
 LINE = re.compile(
-    r"^- \[(?P<state>open|#\d+|fixed: [^\]]+)\] (?P<day>\d{4}-\d{2}-\d{2}) "
+    r"^[ \t]*- \[(?P<state>open|#\d+|fixed: [^\]]+)\] (?P<day>\d{4}-\d{2}-\d{2}) "
     r"(?P<place>[^|]+?) \| (?P<cause>[a-z0-9]+(?:-[a-z0-9]+)*) \| (?P<text>\S.*)$"
 )
 
 
 def parse(text: str) -> tuple[list[dict[str, str]], list[str]]:
-    """Return (bugs, problems). Every line that starts like an entry must be one."""
+    """Return (bugs, problems). Every list entry outside a fence must be FORM."""
     bugs: list[dict[str, str]] = []
     problems: list[str] = []
     seen: dict[tuple[str, str, str, str], int] = {}
     fenced = False
     for n, line in enumerate(text.splitlines(), 1):
-        if line.startswith("```"):
+        if line.lstrip().startswith("```"):
             fenced = not fenced
-        if fenced or not line.startswith("- ["):
+            continue
+        if fenced or not LIST.match(line):
             continue
         hit = LINE.match(line)
         if not hit:
-            problems.append(f"BUGS.md:{n} not `- [state] YYYY-MM-DD place | cause | text`")
+            problems.append(
+                f"BUGS.md:{n} is a list entry that is not `{FORM}`. "
+                f"Change it to that form, or write it as prose"
+            )
             continue
         bug = hit.groupdict()
         key = (bug["day"], bug["place"], bug["cause"], bug["text"])
@@ -79,6 +85,57 @@ def _has_node(text: str, name: str) -> bool:
     )
 
 
+def _guard_shape(posix: str) -> bool:
+    name = posix.rsplit("/", 1)[-1]
+    if posix.startswith(("tests/", "test/", "scripts/verify/", ".github/workflows/")):
+        return True
+    if posix.startswith("scripts/") and name.startswith(("check_", "check-", "verify_", "verify-")):
+        return True
+    if name.startswith("test_") and name.endswith(".py"):
+        return True
+    if name.endswith("_test.py") or name.endswith((".test.ts", ".test.tsx")):
+        return True
+    if ".spec." in name:
+        return True
+    if name in {"pyproject.toml", "ruff.toml", ".ruff.toml"}:
+        return True
+    return name.startswith(".eslintrc") or name.startswith("eslint.config.")
+
+
+def _guard_file(repo: Path, rel: str) -> tuple[Path | None, str | None]:
+    posix = rel.replace("\\", "/").strip()
+    if (
+        not posix
+        or posix.startswith(("/", "~"))
+        or re.match(r"^[A-Za-z]:/", posix)
+        or any(part == ".." for part in posix.split("/"))
+    ):
+        return None, (
+            "must stay inside the repo (no absolute path, no ..). "
+            "Change [fixed:] to a relative path like tests/test_foo.py"
+        )
+    root = repo.resolve()
+    path = (root / posix).resolve()
+    try:
+        path.relative_to(root)
+    except ValueError:
+        return None, (
+            "resolves outside the repo (symlink or path escape). "
+            "Point [fixed:] at a real file inside the repo"
+        )
+    if not path.is_file():
+        return None, (
+            "does not exist. Add that file, or point [fixed:] at the test or check that exists"
+        )
+    if not _guard_shape(posix):
+        return None, (
+            "is not a test, check script or lint config. Use tests/, test_*.py, *_test.py, "
+            "*.test.ts(x), *.spec.*, scripts/verify/*, scripts/check_*, a ruff/pyproject/eslint "
+            "config, or .github/workflows"
+        )
+    return path, None
+
+
 def check(repo: Path, bugs: list[dict[str, str]], problems: list[str]) -> list[str]:
     """A cause that is due is work, not an error: it never blocks someone else's merge."""
     out = list(problems)
@@ -86,12 +143,16 @@ def check(repo: Path, bugs: list[dict[str, str]], problems: list[str]) -> list[s
         if bug["state"].startswith("fixed: "):
             guard = bug["state"].removeprefix("fixed: ").replace("\\", "/")
             rel, _, node = guard.partition("::")
-            path = repo / rel
-            if not path.is_file():
-                out.append(f"{bug['place']} says fixed, but its guard {rel} does not exist")
+            path, err = _guard_file(repo, rel)
+            if err:
+                out.append(f"{bug['place']} says fixed, but its guard {rel} {err}")
                 continue
+            assert path is not None
             if node and not all(_has_node(path.read_text(encoding="utf-8"), n) for n in node.split("::") if n):
-                out.append(f"{bug['place']} says fixed, but its guard {rel} has no {node}")
+                out.append(
+                    f"{bug['place']} says fixed, but its guard {rel} has no {node}. "
+                    f"Define that test or function, or drop ::{node}"
+                )
     return out
 
 

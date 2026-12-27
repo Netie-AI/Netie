@@ -107,6 +107,63 @@ class BugLogTests(unittest.TestCase):
             rows = check(repo, bugs, bad)
             self.assertEqual(len(rows), 1)
             self.assertIn("has no _other_tests_do_not_pause_the_clock", rows[0])
+            self.assertIn("Define that test or function", rows[0])
+
+    def test_list_entries_include_indent_and_star_bullets(self) -> None:
+        indented = "  " + line(1)
+        bugs, bad = parse(indented)
+        self.assertEqual((len(bugs), bad), (1, []))
+        star = "* not a canonical bug line\n"
+        bugs, bad = parse(star)
+        self.assertEqual(bugs, [])
+        self.assertEqual(len(bad), 1)
+        self.assertIn("is a list entry that is not", bad[0])
+        self.assertIn("or write it as prose", bad[0])
+        prose = "# heading\nA sentence about bugs.\n"
+        self.assertEqual(parse(prose), ([], []))
+        fenced = "```\n- [#412] ...\n* also inside the fence\n```\n"
+        self.assertEqual(parse(fenced), ([], []))
+
+    def test_fixed_guard_must_stay_inside_the_repo(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            repo = root / "repo"
+            repo.mkdir()
+            (repo / "tests").mkdir()
+            (repo / "tests" / "test_a.py").write_text("def test_a():\n    return 1\n", encoding="utf-8")
+            outside = root / "outside.py"
+            outside.write_text("def test_a():\n    return 1\n", encoding="utf-8")
+            abs_rows = check(repo, parse(line(1, state=f"fixed: {outside}"))[0], [])
+            self.assertTrue(abs_rows)
+            self.assertIn("must stay inside the repo", abs_rows[0])
+            self.assertIn("no absolute path, no ..", abs_rows[0])
+            parent_rows = check(repo, parse(line(1, state="fixed: ../outside.py"))[0], [])
+            self.assertTrue(parent_rows)
+            self.assertIn("must stay inside the repo", parent_rows[0])
+            link = repo / "tests" / "test_link.py"
+            link.symlink_to(outside)
+            link_rows = check(repo, parse(line(1, state="fixed: tests/test_link.py"))[0], [])
+            self.assertTrue(link_rows)
+            self.assertIn("resolves outside the repo", link_rows[0])
+
+    def test_fixed_readme_is_not_a_guard(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            (repo / "README.md").write_text("# hi\n", encoding="utf-8")
+            rows = check(repo, parse(line(1, state="fixed: README.md"))[0], [])
+            self.assertEqual(len(rows), 1)
+            self.assertIn("is not a test, check script or lint config", rows[0])
+            (repo / "scripts").mkdir()
+            (repo / "scripts" / "check-laws.js").write_text("ok\n", encoding="utf-8")
+            (repo / ".github" / "workflows").mkdir(parents=True)
+            (repo / ".github" / "workflows" / "docs-ci.yml").write_text("ok\n", encoding="utf-8")
+            (repo / "pyproject.toml").write_text("[tool.ruff]\n", encoding="utf-8")
+            self.assertEqual(check(repo, parse(line(1, state="fixed: scripts/check-laws.js"))[0], []), [])
+            self.assertEqual(
+                check(repo, parse(line(2, state="fixed: .github/workflows/docs-ci.yml"))[0], []),
+                [],
+            )
+            self.assertEqual(check(repo, parse(line(3, state="fixed: pyproject.toml"))[0], []), [])
 
     def test_check_resolves_a_backslash_guard_on_linux(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

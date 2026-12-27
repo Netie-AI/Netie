@@ -40,9 +40,12 @@ another written rule for something a check can enforce.
    `rules/SHARED_RULES.md` is reference law that `CLAUDE.md` points at. Repo-local hard
    rules stay in that repo's `CLAUDE.md`.
 3. Enforcer for rule 2 (and the guard half of rule 1): `python3 scripts/bug_log.py check`.
-   Exit 1 on a line that is not the `BUGS.md` format, or on `[fixed: path]` whose path is
-   not a file in the repo. A cause with three open lines, or one that came back, prints a
-   warning (`WARNING:` locally, GitHub Actions `::warning::` on CI) and does not fail.
+   Exit 1 on a list entry that is not `- [state] YYYY-MM-DD place | cause | text`, on
+   `[fixed: path]` that is not a test/check/lint file inside the repo, or on
+   `[fixed: path::node]` whose named function is missing. A cause with three open lines,
+   or one that came back, prints a warning (`WARNING:` locally, GitHub Actions
+   `::warning::` on CI) and does not fail. `rule_drift.py` reads each public repo's
+   default branch (constructor is `landing-9-first-path`), not a hardcoded `main`.
 4. Rules 3 to 9 stay review until they have their own test. Do not weaken an existing gate
    to make this land.
 5. Public repos: no secrets, keys, customer data, private hosts, or laptop paths in the

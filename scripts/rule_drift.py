@@ -9,6 +9,7 @@ Cortex#627 and netie-control#30 are decided.
 
 from __future__ import annotations
 
+import json
 import os
 import sys
 import urllib.error
@@ -83,9 +84,27 @@ def check_dir(repo: Path, product: str) -> list[str]:
     return rows
 
 
-def fetch(slug: str, rel: str) -> tuple[int, str | None]:
-    url = f"https://raw.githubusercontent.com/{slug}/main/{rel}"
-    req = urllib.request.Request(url, headers={"User-Agent": "Netie-rule-drift"})
+def raw_url(slug: str, branch: str, rel: str) -> str:
+    return f"https://raw.githubusercontent.com/{slug}/{branch}/{rel}"
+
+
+def default_branch(slug: str) -> str | None:
+    url = f"https://api.github.com/repos/{slug}"
+    req = urllib.request.Request(
+        url,
+        headers={"User-Agent": "Netie-rule-drift", "Accept": "application/vnd.github+json"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+    except (urllib.error.URLError, json.JSONDecodeError, TimeoutError, ValueError):
+        return None
+    branch = data.get("default_branch") if isinstance(data, dict) else None
+    return branch if isinstance(branch, str) and branch else None
+
+
+def fetch(slug: str, rel: str, branch: str) -> tuple[int, str | None]:
+    req = urllib.request.Request(raw_url(slug, branch, rel), headers={"User-Agent": "Netie-rule-drift"})
     try:
         with urllib.request.urlopen(req, timeout=20) as resp:
             return resp.status, resp.read().decode("utf-8")
@@ -98,8 +117,12 @@ def fetch(slug: str, rel: str) -> tuple[int, str | None]:
 def check_public() -> list[str]:
     rows: list[str] = []
     for product, slug in PUBLIC.items():
+        branch = default_branch(slug)
+        if not branch:
+            rows.append(f"{product}: default branch unknown, skipped")
+            continue
         for rel, kind in TARGETS:
-            status, body = fetch(slug, rel)
+            status, body = fetch(slug, rel, branch)
             if status in (401, 403):
                 rows.append(f"{product} {rel}: not public, skipped")
                 continue
