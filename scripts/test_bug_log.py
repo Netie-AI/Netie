@@ -81,6 +81,33 @@ class BugLogTests(unittest.TestCase):
             (repo / "tests" / "test_a.py").write_text("", encoding="utf-8")
             self.assertEqual(self.run_cli("--repo", tmp, "check")[0], 0)
 
+    def test_fixed_path_node_accepts_a_defined_function(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            (repo / "tests").mkdir()
+            (repo / "tests" / "test_a.py").write_text(
+                "def _other_tests_do_not_pause_the_clock():\n    return 1\n",
+                encoding="utf-8",
+            )
+            bugs, bad = parse(
+                line(1, state="fixed: tests/test_a.py::_other_tests_do_not_pause_the_clock")
+            )
+            self.assertEqual(check(repo, bugs, bad), [])
+
+    def test_fixed_path_node_fails_when_the_function_is_missing(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            (repo / "tests").mkdir()
+            (repo / "tests" / "test_a.py").write_text(
+                "def test_something_else():\n    return 1\n", encoding="utf-8"
+            )
+            bugs, bad = parse(
+                line(1, state="fixed: tests/test_a.py::_other_tests_do_not_pause_the_clock")
+            )
+            rows = check(repo, bugs, bad)
+            self.assertEqual(len(rows), 1)
+            self.assertIn("has no _other_tests_do_not_pause_the_clock", rows[0])
+
     def test_check_resolves_a_backslash_guard_on_linux(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
