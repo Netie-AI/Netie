@@ -15,7 +15,9 @@ in this repo (DR-0005) but the documented command is a Windows laptop path, whic
 not run on Linux CI, and CI never invokes `check`.
 
 On 2026-12-27 the founder asked for one shared rules file, copied identically into DMS and
-Cortex in parallel, and for CI to enforce what a machine can check.
+Cortex in parallel, and for CI to enforce what a machine can check. He then said an agent's
+memory should be the codebase itself (types, lint rules, tests), not more prose memory
+files.
 
 ## Considered Options
 
@@ -42,6 +44,9 @@ Cortex in parallel, and for CI to enforce what a machine can check.
    to make this land.
 5. Public repos: no secrets, keys, customer data, private hosts, or laptop paths in the
    shared file or in the documented check command.
+6. Each repo keeps a short index naming the check that enforces each shared rule. A new
+   lesson becomes a type, lint rule or test before it becomes another written rule. Do not
+   add a prose memory file. `rules/SHARED_RULES.md` stays the founder's wording.
 
 ## Consequences
 

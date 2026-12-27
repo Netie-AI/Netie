@@ -142,10 +142,21 @@ Laptop-ASCII in corpus text: `-`, `->`, straight quotes. No em dash, en dash, or
 
 ## Shared rules in another repo
 
-Copy `rules/SHARED_RULES.md` identically (do not edit). Point that repo's `AGENTS.md` and
-`CLAUDE.md` at it. Copy `scripts/bug_log.py` and run `python3 scripts/bug_log.py check` in
-that repo's CI. A malformed `BUGS.md` line or a `[fixed: ...]` guard that is not a file
-fails the job. A cause with three open lines prints a warning and does not fail.
+Copy `rules/SHARED_RULES.md` identically. Point `AGENTS.md` and `CLAUDE.md` at it. Copy
+`scripts/bug_log.py` and run `python3 scripts/bug_log.py check` in CI (malformed line or
+missing `[fixed:]` guard fails; three open lines with one cause warn and do not fail).
+
+Each repo keeps a short index naming the check that enforces each rule. This repo's index
+for the shared file:
+
+| Rule | Check |
+|---|---|
+| 1, 2 | `python3 scripts/bug_log.py check` |
+| 9 (keys in git) | `scripts/secrets_scan.py` via `scripts/test_secrets_scan.py` |
+| 3-8 | none yet |
+
+A new lesson becomes a type, lint rule or test before it becomes another written rule.
+Memory is the codebase. Do not add a prose memory file.
 
 ## Completion
 

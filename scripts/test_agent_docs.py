@@ -39,6 +39,9 @@ class AgentDocTests(unittest.TestCase):
             "rules/SHARED_RULES.md",
             "Shared rules in another repo",
             "python3 scripts/bug_log.py check",
+            "short index naming the check",
+            "type, lint rule or test",
+            "Do not add a prose memory file",
         ):
             self.assertIn(needle, text, needle)
 
@@ -49,6 +52,15 @@ class AgentDocTests(unittest.TestCase):
         self.assertIn("Never weaken a gate, skip a test or loosen an assertion to get green.", text)
         self.assertIn("These repos are public. No secrets, keys, customer data, private hosts", text)
         self.assertNotIn("D:\\", text)
+
+    def test_shared_rule_index_names_real_checks(self) -> None:
+        section = (ROOT / "CLAUDE.md").read_text(encoding="utf-8")
+        section = section.split("## Shared rules in another repo", 1)[1]
+        self.assertIn("`python3 scripts/bug_log.py check`", section)
+        self.assertIn("`scripts/secrets_scan.py`", section)
+        self.assertTrue((ROOT / "scripts" / "bug_log.py").is_file())
+        self.assertTrue((ROOT / "scripts" / "secrets_scan.py").is_file())
+        self.assertTrue((ROOT / "scripts" / "test_secrets_scan.py").is_file())
 
     def test_readme_matches_this_repo(self) -> None:
         text = (ROOT / "README.md").read_text(encoding="utf-8")
