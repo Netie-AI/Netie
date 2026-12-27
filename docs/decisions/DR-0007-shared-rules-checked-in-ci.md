@@ -41,7 +41,7 @@ another written rule for something a check can enforce.
    rules stay in that repo's `CLAUDE.md`.
 3. Enforcer for rule 2 (and the guard half of rule 1): `python3 scripts/bug_log.py check`.
    Exit 1 on a list entry that is not `- [state] YYYY-MM-DD place | cause | text`, on
-   `[fixed: path]` that is not a test/check/lint file inside the repo, or on
+   `[fixed: path]` that is not a non-empty code or config file inside the repo, or on
    `[fixed: path::node]` whose named function is missing. A cause with three open lines,
    or one that came back, prints a warning (`WARNING:` locally, GitHub Actions
    `::warning::` on CI) and does not fail. `rule_drift.py` reads each public repo's

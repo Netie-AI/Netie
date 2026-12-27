@@ -145,8 +145,8 @@ Laptop-ASCII in corpus text: `-`, `->`, straight quotes. No em dash, en dash, or
 
 Copy `rules/SHARED_RULES.md` identically. Point `AGENTS.md` and `CLAUDE.md` at it. Copy
 `scripts/bug_log.py` and run `python3 scripts/bug_log.py check` in CI (a list entry that
-is not the canonical form, or a `[fixed:]` path that is not a test/check inside the repo,
-fails; three open lines with one cause warn and do not fail).
+is not the canonical form, or a `[fixed:]` path that is not a non-empty code or config
+file inside the repo, fails; three open lines with one cause warn and do not fail).
 
 Each repo keeps a short index naming the check that enforces each rule. This repo's index
 for the shared file:

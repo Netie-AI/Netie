@@ -85,21 +85,35 @@ def _has_node(text: str, name: str) -> bool:
     )
 
 
-def _guard_shape(posix: str) -> bool:
-    name = posix.rsplit("/", 1)[-1]
-    if posix.startswith(("tests/", "test/", "scripts/verify/", ".github/workflows/")):
+CODE_EXT = frozenset(
+    {
+        ".py",
+        ".pyi",
+        ".ts",
+        ".tsx",
+        ".js",
+        ".jsx",
+        ".mjs",
+        ".cjs",
+        ".sh",
+        ".ps1",
+        ".go",
+        ".rs",
+        ".toml",
+        ".yml",
+        ".yaml",
+        ".ini",
+        ".cfg",
+        ".json",
+    }
+)
+PROSE_EXT = frozenset({".md", ".txt"})
+
+
+def _is_code_or_config(name: str) -> bool:
+    if name in {"Makefile", "makefile", "GNUmakefile", ".importlinter"} or name.startswith(".eslintrc"):
         return True
-    if posix.startswith("scripts/") and name.startswith(("check_", "check-", "verify_", "verify-")):
-        return True
-    if name.startswith("test_") and name.endswith(".py"):
-        return True
-    if name.endswith("_test.py") or name.endswith((".test.ts", ".test.tsx")):
-        return True
-    if ".spec." in name:
-        return True
-    if name in {"pyproject.toml", "ruff.toml", ".ruff.toml"}:
-        return True
-    return name.startswith(".eslintrc") or name.startswith("eslint.config.")
+    return Path(name).suffix.lower() in CODE_EXT
 
 
 def _guard_file(repo: Path, rel: str) -> tuple[Path | None, str | None]:
@@ -127,11 +141,21 @@ def _guard_file(repo: Path, rel: str) -> tuple[Path | None, str | None]:
         return None, (
             "does not exist. Add that file, or point [fixed:] at the test or check that exists"
         )
-    if not _guard_shape(posix):
+    if not path.read_bytes().strip():
         return None, (
-            "is not a test, check script or lint config. Use tests/, test_*.py, *_test.py, "
-            "*.test.ts(x), *.spec.*, scripts/verify/*, scripts/check_*, a ruff/pyproject/eslint "
-            "config, or .github/workflows"
+            "is empty. Put the test or check in that file, or point [fixed:] at a file that has one"
+        )
+    name = posix.rsplit("/", 1)[-1]
+    suffix = Path(name).suffix.lower()
+    if suffix in PROSE_EXT:
+        return None, (
+            "is documentation, not a code or config check. "
+            "Point [fixed:] at a .py, .yml, Makefile or lint config, not a .md or .txt file"
+        )
+    if not _is_code_or_config(name):
+        return None, (
+            "is not a code or config file. "
+            "Point [fixed:] at a .py, .yml, Makefile or lint config, not documentation"
         )
     return path, None
 

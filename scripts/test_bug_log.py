@@ -54,7 +54,12 @@ class BugLogTests(unittest.TestCase):
             bugs, bad = parse(line(1, state="fixed: tests/test_a.py"))
             self.assertEqual(len(check(repo, bugs, bad)), 1)
             (repo / "tests").mkdir()
-            (repo / "tests" / "test_a.py").write_text("", encoding="utf-8")
+            target = repo / "tests" / "test_a.py"
+            target.write_text("", encoding="utf-8")
+            rows = check(repo, bugs, bad)
+            self.assertEqual(len(rows), 1)
+            self.assertIn("is empty", rows[0])
+            target.write_text("def test_a():\n    return 1\n", encoding="utf-8")
             self.assertEqual(check(repo, bugs, bad), [])
 
     def test_check_fails_on_a_broken_line_and_not_on_open_work(self) -> None:
@@ -78,7 +83,7 @@ class BugLogTests(unittest.TestCase):
             )
             self.assertEqual(self.run_cli("--repo", tmp, "check")[0], 1)
             (repo / "tests").mkdir()
-            (repo / "tests" / "test_a.py").write_text("", encoding="utf-8")
+            (repo / "tests" / "test_a.py").write_text("def test_a():\n    return 1\n", encoding="utf-8")
             self.assertEqual(self.run_cli("--repo", tmp, "check")[0], 0)
 
     def test_fixed_path_node_accepts_a_defined_function(self) -> None:
@@ -152,24 +157,34 @@ class BugLogTests(unittest.TestCase):
             (repo / "README.md").write_text("# hi\n", encoding="utf-8")
             rows = check(repo, parse(line(1, state="fixed: README.md"))[0], [])
             self.assertEqual(len(rows), 1)
-            self.assertIn("is not a test, check script or lint config", rows[0])
-            (repo / "scripts").mkdir()
-            (repo / "scripts" / "check-laws.js").write_text("ok\n", encoding="utf-8")
-            (repo / ".github" / "workflows").mkdir(parents=True)
-            (repo / ".github" / "workflows" / "docs-ci.yml").write_text("ok\n", encoding="utf-8")
-            (repo / "pyproject.toml").write_text("[tool.ruff]\n", encoding="utf-8")
-            self.assertEqual(check(repo, parse(line(1, state="fixed: scripts/check-laws.js"))[0], []), [])
-            self.assertEqual(
-                check(repo, parse(line(2, state="fixed: .github/workflows/docs-ci.yml"))[0], []),
-                [],
+            self.assertIn("is documentation, not a code or config check", rows[0])
+            self.assertIn("not a .md or .txt file", rows[0])
+
+    def test_fixed_accepts_real_ci_checks(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            (repo / ".importlinter").write_text("[importlinter]\nroot_packages = dms\n", encoding="utf-8")
+            (repo / "scripts" / "windows").mkdir(parents=True)
+            (repo / "scripts" / "secrets_scan.py").write_text("def main():\n    return 0\n", encoding="utf-8")
+            (repo / "scripts" / "windows" / "Test-GetDmsDbPassword.ps1").write_text(
+                "param()\nGet-ChildItem\n", encoding="utf-8"
             )
-            self.assertEqual(check(repo, parse(line(3, state="fixed: pyproject.toml"))[0], []), [])
+            for rel in (
+                ".importlinter",
+                "scripts/secrets_scan.py",
+                "scripts/windows/Test-GetDmsDbPassword.ps1",
+            ):
+                self.assertEqual(
+                    check(repo, parse(line(1, state=f"fixed: {rel}"))[0], []),
+                    [],
+                    rel,
+                )
 
     def test_check_resolves_a_backslash_guard_on_linux(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             (repo / "tests").mkdir()
-            (repo / "tests" / "test_a.py").write_text("", encoding="utf-8")
+            (repo / "tests" / "test_a.py").write_text("def test_a():\n    return 1\n", encoding="utf-8")
             (repo / "BUGS.md").write_text(
                 line(1, state=r"fixed: tests\test_a.py") + "\n", encoding="utf-8"
             )
