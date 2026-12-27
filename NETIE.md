@@ -4,6 +4,8 @@
 what is written here. If a repo doc contradicts this file, this file wins and the repo
 doc is wrong.
 
+Version 1.5 - 2026-12-27 (says who each product is for and which one is sold first, DR-0006.
+Reason: this file never said it, so personal tools kept being drawn as products).
 Version 1.4 - 2026-12-26 (door 2 is custom engineering agents, not drafting. Founder, same day).
 Version 1.3 - 2026-12-26 (what a customer buys is a changed company, not a tool or a small job. Founder,
 2026-12-25 and 2026-12-26: the old netie.ai/hire page, RM 500 websites and Excel clean-up, kept
@@ -84,6 +86,19 @@ programme.
 Each product gets one sentence for what it is, and one for what it is **not**. The second
 sentence is the load-bearing one, because scope creep in this estate has always taken the
 form of one product quietly growing a second product's organ.
+
+### Who each product is for (DR-0006, accepted)
+
+| Group | What is in it | Sold? |
+|---|---|---|
+| Sold to companies | One bundle: DMS / Spaces, Crew, Deck Engine, Meetings. Second door: custom engineering agents | Yes, this is what we sell |
+| Personal edition | AirGPT, the personal edition of the same app | Later. Waitlist only |
+| Founder's own tools | Owner Console, home page, butler, Tracker, Planner | No |
+| Underneath | Cortex (engine) and OpenVault (keys and gate), one of each for every group | Not on its own |
+
+Only the first group gets sales time now. The gates for opening the others, and the walls between
+founder, employer and customer data, are in
+`docs/decisions/DR-0006-who-each-product-is-for.md`.
 
 ### OpenVault - custody and routing (plane 2)
 

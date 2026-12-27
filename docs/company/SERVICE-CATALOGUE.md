@@ -9,6 +9,21 @@ This page summarises Netie's five services and how they are bought. The source o
 
 Operations, finance and delivery leaders at companies of 500 people or more in Singapore, Malaysia and Indonesia (the `HERO.fit` line).
 
+## The product portfolio
+
+From DR-0006 (accepted). Services below are how a customer buys; this is what they end up using.
+
+| Group | What is in it | Sold? |
+|---|---|---|
+| Sold to companies | One bundle: DMS / Spaces, Crew, Deck Engine, Meetings. Second door: custom engineering agents | Yes, this is what we sell |
+| Personal edition | AirGPT, the personal edition of the same app | Later. Waitlist only |
+| Founder's own tools | Owner Console, home page, butler, Tracker, Planner | No |
+| Underneath | Cortex (engine) and OpenVault (keys and gate), one of each for every group | Not on its own |
+
+What to offer first: a fixed-fee, read-only look at one department's weekly work, which leads into
+building that one job. State today: DMS is live, Crew is in preview, the drawing reader is a demo for
+review only. Nobody has paid for any of it yet.
+
 ## The five services
 
 The five entries in `PRACTICES`, in file order.
@@ -91,7 +106,7 @@ The landing sequence maps onto them: Build is build and deploy, Prove is hyperca
 
 Maturity caveat, for every product in the table:
 
-- `STATUS.md` says "Nothing is sellable yet." The products are open-source tools used inside a service, not sold.
+- `STATUS.md` says "Nothing is sellable yet." The products are used inside a service, with no product licence fee today. Cortex and OpenVault are Apache-2.0. DMS and this repo are public but carry no licence, and Crew and Deck Engine are private (checked 2026-12-27).
 - Hardware and model serving are not Netie products (`NETIE.md` section 2). Services 3 and 4 work on other vendors' equipment and software.
 - Snapshot E records that the DMS host install is not yet proven on a clean machine, that Cortex says "Process-level isolation is not shipped", and that OpenVault must not bind to a public or LAN interface.
 - The landing file labels DMS "Live" and the rest "Preview". `STATUS.md` is the authority on what is sellable.

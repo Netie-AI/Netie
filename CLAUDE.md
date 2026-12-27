@@ -113,7 +113,7 @@ Deep Agents is an allowed dependency (`deepagents` extra, MIT), under Cortex `to
 | DMS / Spaces | 4 | Connects granted sources, answers with evidence, runs governed apps | The engine or a data finder |
 | AirGPT | 4 | Customer shell | A second vault or orchestrator |
 | Pointer | 4 | Desktop client. Intents go to Cortex | A second orchestrator |
-| Cortex-Crew | 4 | Operator factory. Not created yet | A second Cortex |
+| Cortex-Crew | 4 | Team of helpers on Cortex, sold in the bundle. Code: `CortexOS/crew` | A second Cortex |
 | Control | 4 view | Board projection of Crew | Guacamole, Kubernetes, or a decision layer |
 | Constructor | 4 | Canvas compiled to Cortex IR | n8n, Activepieces, or `dag_runner` |
 | FreeIDE | 4 | Coding surface | The deploy console (that is OpenVault) |

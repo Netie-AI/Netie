@@ -103,6 +103,8 @@ Other gaps:
 - Helm, presets and Slurm are "Not shipped". HSTS and rate limiting are "Not done here".
 - The OpenVault README gives Cortex as `:8000`; DMS uses `:8010`.
 - AirGPT, FreeIDE and Cortex-Crew are not in snapshot E.
+- Added 2026-12-27: Crew, DMS, Deck Engine and Meetings also run on the founder's own server from scripts in a private repo. That is a test bed, not a customer install path.
+- Before any customer install: their own database, keys, memory and logs, a paid model key (never a personal AI plan), and the wall test in DR-0006.
 
 ## What is measured and what is assumed
 

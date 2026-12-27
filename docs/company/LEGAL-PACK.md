@@ -68,7 +68,7 @@ Our honest position: we hold no recognised standard or staff certificate today. 
 
 ## Open-source licence position
 
-Netie products are open source. Under [DR-0002](../decisions/DR-0002-adopt-and-rebrand-permissive-upstreams.md), which is still "proposed", Netie forks only upstreams with a permissive licence and keeps each LICENSE, NOTICE and copyright line unedited. A fork carries an attribution file and a non-endorsement line.
+Netie products are not all open source. Checked 2026-12-27: Cortex and OpenVault are Apache-2.0; DMS is public with no licence, so nobody else has a right to use it; Crew and Deck Engine are private. Under [DR-0002](../decisions/DR-0002-adopt-and-rebrand-permissive-upstreams.md), which is still "proposed", Netie forks only upstreams with a permissive licence and keeps each LICENSE, NOTICE and copyright line unedited. A fork carries an attribution file and a non-endorsement line.
 
 What this means for a customer contract, for the lawyer to confirm:
 
