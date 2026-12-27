@@ -3,6 +3,8 @@
 **Plane:** 4 (application - operator factory) · **Repo:** not created · **PLANNED**
 **Measured:** 2026-08-27 against public references and the Netie constitution, not against a Crew codebase. There is no `Netie-AI/Cortex-Crew` (or `cortex-crew`) visible to this estate token. Treat every section below as planned unless a later TAS revision is measured against code.
 
+> **Out of date (2026-12-27).** Crew now exists: code in `Cortex/CortexOS/crew`, running in preview, and its company door is sold in the bundle (`NETIE.md` s3, DR-0006 proposed). This page describes the plan of August and needs measuring again.
+
 Companion: `White Paper - Why/WP-001-accountable-ai-operating-system.md`, `docs/decisions/DR-0001-one-decision-layer.md`.
 
 ---

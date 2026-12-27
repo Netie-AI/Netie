@@ -65,7 +65,7 @@ The price, bid and contract rows follow the lead-to-cash RACI in snapshot A, whe
 - Assumed: the approval column and the go-live, production-write and public-claim rows.
 - Open: which person holds which hat.
 - Open: at four people the sponsor will often hold a team hat on the same deal. This page does not solve that conflict.
-- DR-0001 and DR-0003 are both marked proposed in their own files. `CLAUDE.md` already ranks DR-0001 second after `NETIE.md`.
+- DR-0003 is accepted (2026-12-24). DR-0001 is still marked proposed in its own file. `CLAUDE.md` already ranks DR-0001 second after `NETIE.md`.
 
 ## Sources
 

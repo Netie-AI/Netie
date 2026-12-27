@@ -96,6 +96,15 @@ App           answer with sources, or a refusal
 
 ## Products
 
+Who each one is for (DR-0006, proposed):
+
+| Group | What is in it | Sold? |
+|---|---|---|
+| Sold to companies | One bundle: DMS / Spaces, Crew, Deck Engine, Meetings. Second door: custom engineering agents | Yes, this is what we sell |
+| Personal edition | AirGPT, the personal edition of the same app | Later. Waitlist only |
+| Founder's own tools | Owner Console, home page, butler, Tracker, Planner | No |
+| Underneath | Cortex (engine) and OpenVault (keys and gate), one of each for every group | Not on its own |
+
 Each product has one job. The second sentence is the boundary.
 
 | Product | Is | Is not |
@@ -104,7 +113,7 @@ Each product has one job. The second sentence is the boundary.
 | DMS / Spaces | Answers over a company's own data, scoped per Space | The engine |
 | AirGPT | The customer chat and apps shell | A second vault or orchestrator |
 | Pointer | Desktop see / click / type, fail-closed, intents to Cortex | A second orchestrator or a billing bypass |
-| Cortex-Crew | Operator factory (planned) | A second Cortex. Control is this board's view |
+| Cortex-Crew | A team of AI helpers for a company, one job each, on Cortex. In preview | A second Cortex. Control is this board's view |
 | Constructor | A canvas that compiles to Cortex IR | n8n, or a second graph runtime |
 | FreeIDE | Coding surface on the engine | The deploy console |
 

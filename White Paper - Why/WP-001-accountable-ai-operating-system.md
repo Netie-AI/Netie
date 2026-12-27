@@ -24,7 +24,18 @@ Companies with real intention - finance, logistics, operations, legal, support -
 
 That is a different market from "tokens per second" and a different market from "an agent framework on GitHub." The first is a capital fight. The second is already free. The gap is the layer in between: who held the key, which model was allowed to see the row, whether the write happened, and whether the system is allowed to say "I do not know."
 
-Netie sells that layer, starting with one buyer-visible product (DMS), not with a cloud, a swarm, or a serving engine.
+Netie sells that layer as a changed company, not as a tool: AI agents prepare the work, a person approves, the figures show their rows. It starts with one job in one department, not with a cloud, a swarm, or a serving engine.
+
+### Who each product is for (DR-0006, proposed 2026-12-27)
+
+| Group | What is in it | Sold? |
+|---|---|---|
+| Sold to companies | One bundle: DMS / Spaces, Crew, Deck Engine, Meetings. Second door: custom engineering agents | Yes, this is what we sell |
+| Personal edition | AirGPT, the personal edition of the same app | Later. Waitlist only |
+| Founder's own tools | Owner Console, home page, butler, Tracker, Planner | No |
+| Underneath | Cortex (engine) and OpenVault (keys and gate), one of each for every group | Not on its own |
+
+The personal edition waits for three paying companies. Agents propose improvements, checks run and a named person approves; we do not call that self-improving.
 
 ---
 
@@ -107,7 +118,7 @@ JEPA, gen-cFSM, "world models that predict consequences" - these are research na
 
 Ontology (object types, link types, action types) exists in Cortex and is load-bearing. "Palantir for SMEs" is the *later* shape of DMS after a paying client and after the F-gates hold. It is not the pitch this year.
 
-### AirGPT - plane 4 - the customer host shell
+### AirGPT - plane 4 - the customer host shell, later the personal edition
 
 **Is:** the standalone chat and control surface a human lives in: settings, pairing, apps hub, phone-PC sync. The place a client can expect the features.
 
@@ -225,7 +236,7 @@ Three public repos are the right *references*. None of them is the product.
 They felt similar because they *are* similar until you name the audience.
 
 - **AirGPT** - customer. Chat, apps hub, pairing.
-- **Crew** - operator (internal now; multiplayer team later). Sessions, roles, skills, 24/7 runners.
+- **Crew** - companies, sold in the bundle (founder, 2026-12-22), plus an internal operator door. Sessions, roles, skills, 24/7 runners.
 - **Control** - a view. Cards, ledger, refusals, "who is idle." Fold into Crew as the board. Do not ship a fourth shell.
 
 Plane.so was tried as the board and judged useless for this estate. GitHub Issues remain the ticket system. Crew *projects* issues onto a live board. It does not become a second Jira.

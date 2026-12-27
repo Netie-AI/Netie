@@ -1,4 +1,6 @@
-# WP-001 - Accountable AI for business
+# Accountable AI for business (retired)
+
+**Retired 2026-12-27.** Two papers carried the ID WP-001. The current one is [WP-001-accountable-ai-operating-system.md](WP-001-accountable-ai-operating-system.md). Kept for history.
 
 **Audience:** investors, design partners, technical buyers
 **Owner:** founder
